@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Testovací prostředí – DOORNITE × Chatbotique</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green:    #79ac2b;
+      --green-dk: #5f8c1c;
+      --ink:      #3c3c3c;
+      --text:     #5b5b5f;
+      --muted:    #8a8a8f;
+      --bg:       #f5f5f7;
+      --line:     #e6e6ea;
+      --S: 1.6s; /* start of the decor cycle */
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .wrap { padding: 28px 20px 130px; }
+    .top {
+      max-width: 1240px; margin: 0 auto 18px; padding: 6px 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      animation: fadeUp .7s ease .1s both;
+    }
+    .top .logo { width: 200px; height: auto; display: block; }
+    .top-note { font-size: 14px; color: var(--muted); text-align: right; }
+    .top-note b { color: var(--green-dk); font-weight: 600; }
+    .panel {
+      max-width: 1240px; margin: 0 auto;
+      background: #fff;
+      border-radius: 28px;
+      padding: 52px 52px 48px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center;
+      animation: panelIn .8s cubic-bezier(.2,.8,.2,1) both;
+    }
+
+    /* ---------- Text ---------- */
+    .pill {
+      display: inline-flex; align-items: center; gap: 20px;
+      padding: 9px 18px; border: 1.5px solid var(--line); border-radius: 999px;
+      font-size: 14px; font-weight: 600; color: var(--ink);
+      margin-bottom: 26px;
+      animation: fadeUp .7s ease .25s both;
+    }
+    .pill .mark { width: 14px; height: 18px; border: 3px solid var(--green); border-right: 0; border-radius: 1px; position: relative; }
+    .pill .mark::after { content: ''; position: absolute; right: -6px; top: -3px; bottom: -3px; width: 3px; background: var(--green); transform: translateX(3px); }
+
+    h1 { font-size: clamp(42px, 5.6vw, 76px); line-height: 1.04; font-weight: 700; letter-spacing: -.01em; margin-bottom: 18px; }
+    h1 .line { display: block; overflow: hidden; padding-bottom: .05em; }
+    h1 .line > span { display: inline-block; animation: lineUp .85s cubic-bezier(.2,.8,.2,1) both; }
+    h1 .l1 > span { animation-delay: .35s; }
+    h1 .l2 > span { color: var(--green); animation-delay: .5s; }
+    .rule { width: 160px; height: 3px; background: var(--green); margin-bottom: 26px; transform-origin: left; animation: scaleX .8s cubic-bezier(.6,0,.2,1) .9s both; }
+
+    .lead { font-size: 18px; line-height: 1.6; color: var(--text); max-width: 540px; margin-bottom: 30px; animation: fadeUp .7s ease 1s both; }
+    .lead strong { color: var(--ink); font-weight: 600; }
+
+    .cta {
+      display: inline-flex; align-items: center; gap: 12px;
+      padding: 16px 30px; border: 0; border-radius: 999px;
+      background: var(--green); color: #fff;
+      font: 600 17px/1 'Montserrat', sans-serif;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(121, 172, 43, .3);
+      transition: background .2s, transform .2s;
+      animation: fadeUp .6s ease 1.15s both;
+    }
+    .cta:hover { background: var(--green-dk); transform: translateY(-2px); }
+    .cta svg { transition: transform .2s; }
+    .cta:hover svg { transform: translate(2px, -2px); }
+
+    .stats { list-style: none; display: flex; flex-wrap: wrap; gap: 18px 40px; margin-top: 38px; animation: fadeUp .7s ease 1.3s both; }
+    .stats b { display: block; font-size: 32px; font-weight: 700; color: var(--ink); line-height: 1.1; }
+    .stats span { font-size: 14px; color: var(--muted); }
+
+    /* ---------- Door scene ---------- */
+    .scene {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      aspect-ratio: 5 / 6;
+      background: linear-gradient(180deg, #f7ede4 0%, #f1e2d4 78%, #c9965e 78%, #b9844f 100%);
+      animation: fadeUp .9s ease .3s both;
+    }
+    .scene::before { /* floor boards */
+      content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 22%;
+      background: repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 2px, transparent 2px 90px);
+    }
+    .bracket { position: absolute; left: 12%; top: 9%; bottom: 20%; width: 46%; border: 12px solid var(--green); border-right: 0; border-radius: 2px; opacity: .9; transform-origin: top; animation: growY .9s cubic-bezier(.6,0,.2,1) .5s both; }
+
+    .frame {
+      position: absolute; left: 28%; top: 12%; width: 44%; bottom: 22%;
+      background: #fff;
+      box-shadow: 0 18px 40px rgba(60, 40, 20, .18);
+      padding: 4.5% 5% 0;
+      animation: fadeUp .7s ease .7s both;
+    }
+    .opening { position: relative; width: 100%; height: 100%; perspective: 1100px; background: linear-gradient(180deg, #ffd9a3 0%, #f4b878 60%, #d28d4c 100%); overflow: visible; }
+    .opening::before { content: ''; position: absolute; left: 50%; top: 18%; width: 60%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, rgba(255,246,220,.95), rgba(255,246,220,0) 70%); }
+    .opening::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 10%; background: rgba(120, 70, 30, .25); }
+
+    .leaf {
+      position: absolute; inset: 0;
+      transform-origin: 0% 50%;
+      transform-style: preserve-3d;
+      box-shadow: 2px 0 0 #e9e9ea, 0 0 0 1px rgba(0,0,0,.06);
+      animation: doorOpen 8s ease-in-out calc(var(--S) + .2s) infinite;
+    }
+    .decor { position: absolute; inset: 0; }
+    .d-clara { background: linear-gradient(90deg, #f2f2f0, #fbfbfa 40%, #efefed); }
+    .d-clara::before { content: ''; position: absolute; left: 10%; right: 10%; top: 0; bottom: 0;
+      background: linear-gradient(180deg, transparent 31%, #e2e2df 31% 31.6%, transparent 31.6% 50%, #e2e2df 50% 50.6%, transparent 50.6% 69%, #e2e2df 69% 69.6%, transparent 69.6%); }
+    .d-oak { background:
+      repeating-linear-gradient(92deg, rgba(120, 80, 45, .18) 0 2px, transparent 2px 9px),
+      repeating-linear-gradient(88deg, rgba(255, 240, 220, .12) 0 1px, transparent 1px 13px),
+      linear-gradient(90deg, #c49c74, #d2ad85 45%, #bb9068); }
+    .d-protecta { background: linear-gradient(90deg, #47505a, #56606b 45%, #434b54); }
+    .d-protecta::before { content: 'RC3'; position: absolute; left: 50%; top: 30%; transform: translateX(-50%); font: 700 11px/1 'Montserrat', sans-serif; letter-spacing: .2em; color: var(--green); padding: 6px 8px; border: 1.5px solid var(--green); border-radius: 4px; }
+    .d-seg { background: linear-gradient(90deg, #c62828, #d93636 45%, #bf2424); }
+    .d-seg::before { content: ''; position: absolute; left: 50%; top: 14%; width: 44%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle at 40% 40%, #fff4e0, #f6d6a8); border: 5px solid #1b1b1b; }
+    .decor.overlay { opacity: 0; animation: decor 16s linear infinite; }
+    .d-oak     { animation-delay: calc(var(--S) + 4s) !important; }
+    .d-protecta { animation-delay: calc(var(--S) + 8s) !important; }
+    .d-seg     { animation-delay: calc(var(--S) + 12s) !important; }
+
+    .handle { position: absolute; right: 9%; top: 49%; width: 22%; height: 7px; border-radius: 4px; background: linear-gradient(180deg, #d9dde1, #9aa1a8); box-shadow: 0 2px 3px rgba(0,0,0,.25); transform-origin: 85% 50%; animation: handle 8s ease-in-out calc(var(--S) + .2s) infinite; }
+    .handle::after { content: ''; position: absolute; right: 6%; top: -5px; width: 12px; height: 16px; border-radius: 3px; background: #b9bfc5; }
+
+    .tags { position: absolute; top: 4%; right: 4%; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+    .tagset { position: absolute; top: 0; right: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; opacity: 0; animation: decor 16s linear infinite; }
+    .tagset:nth-child(1) { animation-delay: var(--S); }
+    .tagset:nth-child(2) { animation-delay: calc(var(--S) + 4s); }
+    .tagset:nth-child(3) { animation-delay: calc(var(--S) + 8s); }
+    .tagset:nth-child(4) { animation-delay: calc(var(--S) + 12s); }
+    .tagset span {
+      white-space: nowrap;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(255,255,255,.72); border: 1.5px solid rgba(255,255,255,.95);
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      font-size: 13px; font-weight: 600; color: #555;
+    }
+    .names { position: absolute; left: 0; right: 0; bottom: 0; height: 26%; background: linear-gradient(180deg, rgba(40,40,40,0), rgba(40,40,40,.55)); }
+    .names b { position: absolute; left: 6%; bottom: 10%; font-size: clamp(18px, 2.2vw, 26px); font-weight: 700; color: #fff; opacity: 0; animation: decor 16s linear infinite; }
+    .names b:nth-child(1) { animation-delay: var(--S); }
+    .names b:nth-child(2) { animation-delay: calc(var(--S) + 4s); }
+    .names b:nth-child(3) { animation-delay: calc(var(--S) + 8s); }
+    .names b:nth-child(4) { animation-delay: calc(var(--S) + 12s); }
+
+    .swatches { display: flex; align-items: center; gap: 12px; margin-top: 18px; animation: fadeUp .7s ease 1.2s both; }
+    .sw { position: relative; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--line); }
+    .sw::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2.5px solid var(--green); opacity: 0; animation: decor 16s linear infinite; }
+    .sw:nth-child(1) { background: #f4f4f2; } .sw:nth-child(1)::after { animation-delay: var(--S); }
+    .sw:nth-child(2) { background: #c8a07a; } .sw:nth-child(2)::after { animation-delay: calc(var(--S) + 4s); }
+    .sw:nth-child(3) { background: #4c555f; } .sw:nth-child(3)::after { animation-delay: calc(var(--S) + 8s); }
+    .sw:nth-child(4) { background: #d32f2f; } .sw:nth-child(4)::after { animation-delay: calc(var(--S) + 12s); }
+    .swatches p { margin-left: 8px; font-size: 14px; color: var(--muted); }
+    .swatches p b { color: var(--ink); }
+
+    /* ---------- Keyframes ---------- */
+    @keyframes panelIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+    @keyframes fadeUp  { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes lineUp  { from { transform: translateY(105%); } to { transform: none; } }
+    @keyframes scaleX  { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @keyframes growY   { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+    /* visible for one 4 s slot of a 16 s cycle */
+    @keyframes decor   { 0% { opacity: 0; } 3% { opacity: 1; } 23% { opacity: 1; } 25% { opacity: 0; } 100% { opacity: 0; } }
+    /* press the handle, open, close — once every 8 s */
+    @keyframes handle  { 0%, 9% { transform: none; } 12%, 15% { transform: rotate(28deg); } 19%, 100% { transform: none; } }
+    @keyframes doorOpen { 0%, 13% { transform: none; } 22%, 34% { transform: rotateY(-62deg); } 44%, 100% { transform: none; } }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 900px) {
+      .wrap { padding: 14px 12px 140px; }
+      .top { margin-bottom: 12px; }
+      .top .logo { width: 150px; }
+      .top-note { font-size: 12px; max-width: 150px; }
+      .panel { grid-template-columns: 1fr; gap: 26px; padding: 22px 20px 30px; border-radius: 22px; }
+      .art { order: -1; }
+      .scene { aspect-ratio: 4 / 3; }
+      .swatches { margin-top: 12px; }
+      .pill { margin-bottom: 18px; }
+      .lead { font-size: 16.5px; }
+      .stats { gap: 14px 26px; margin-top: 28px; }
+      .stats b { font-size: 24px; }
+      .tagset span { font-size: 11.5px; padding: 5px 11px; }
+    }
+    @media (max-width: 420px) {
+      .cta { width: 100%; justify-content: center; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .tagset:nth-child(1), .names b:nth-child(1), .sw:nth-child(1)::after { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wrap">
+    <header class="top">
+      <img class="logo" src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4gPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiBpZD0iVnJzdHZhXzIiIGRhdGEtbmFtZT0iVnJzdHZhIDIiIHZpZXdCb3g9IjAgMCAxOTQxLjY4IDY3NS44NyI+PGRlZnM+PHN0eWxlPiAuY2xzLTEgeyBjbGlwLXBhdGg6IHVybCgjY2xpcHBhdGgtMjEpOyB9IC5jbHMtMiB7IGNsaXAtcGF0aDogdXJsKCNjbGlwcGF0aC02KTsgfSAuY2xzLTMgeyBjbGlwLXBhdGg6IHVybCgjY2xpcHBhdGgtNyk7IH0gLmNscy00IHsgY2xpcC1wYXRoOiB1cmwoI2NsaXBwYXRoLTE3KTsgfSAuY2xzLTUgeyBjbGlwLXBhdGg6IHVybCgjY2xpcHBhdGgtMTUpOyB9IC5jbHMtNiB7IGNsaXAtcGF0aDogdXJsKCNjbGlwcGF0aC0xOCk7IH0gLmNscy03IHsgY2xpcC1wYXRoOiB1cmwoI2NsaXBwYXRoLTQpOyB9IC5jbHMtOCB7IGNsaXAtcGF0aDogdXJsKCNjbGlwcGF0aC0yMik7IH0gLmNscy05IHsgY2xpcC1wYXRoOiB1cmwoI2NsaXBwYXRoLTIzKTsgfSAuY2xzLTEwIHsgY2xpcC1wYXRoOiB1cmwoI2NsaXBwYXRoLTkpOyB9IC5jbHMtMTEgeyBjbGlwLXBhdGg6IHVybCgjY2xpcHBhdGgtMTApOyB9IC5jbHMtMTIgeyBjbGlwLXBhdGg6IHVybCgjY2xpcHBhdGgtMjUpOyB9IC5jbHMtMTMgeyBjbGlwLXBhdGg6IHVybCgjY2xpcHBhdGgtMTEpOyB9IC5jbHMtMTQgeyBmaWxsOiBub25lOyB9IC5jbHMtMTUgeyBmaWxsOiAjM2MzYzNjOyB9IC5jbHMtMTYgeyBjbGlwLXBhdGg6IHVybCgjY2xpcHBhdGgtMSk7IH0gLmNscy0xNyB7IGlzb2xhdGlvbjogaXNvbGF0ZTsgfSAuY2xzLTE4IHsgY2xpcC1wYXRoOiB1cmwoI2NsaXBwYXRoLTUpOyB9IC5jbHMtMTkgeyBjbGlwLXBhdGg6IHVybCgjY2xpcHBhdGgtMjApOyB9IC5jbHMtMjAgeyBjbGlwLXBhdGg6IHVybCgjY2xpcHBhdGgtOCk7IH0gLmNscy0yMSB7IGNsaXAtcGF0aDogdXJsKCNjbGlwcGF0aC0zKTsgfSAuY2xzLTIyIHsgZmlsbDogIzc5YWMyYjsgfSAuY2xzLTIzIHsgb3BhY2l0eTogMDsgfSAuY2xzLTI0IHsgY2xpcC1wYXRoOiB1cmwoI2NsaXBwYXRoLTEyKTsgfSAuY2xzLTI1IHsgY2xpcC1wYXRoOiB1cmwoI2NsaXBwYXRoLTE0KTsgfSAuY2xzLTI2IHsgY2xpcC1wYXRoOiB1cmwoI2NsaXBwYXRoLTE5KTsgfSAuY2xzLTI3IHsgY2xpcC1wYXRoOiB1cmwoI2NsaXBwYXRoLTE2KTsgfSAuY2xzLTI4IHsgY2xpcC1wYXRoOiB1cmwoI2NsaXBwYXRoLTEzKTsgfSAuY2xzLTI5IHsgY2xpcC1wYXRoOiB1cmwoI2NsaXBwYXRoLTI0KTsgfSAuY2xzLTMwIHsgY2xpcC1wYXRoOiB1cmwoI2NsaXBwYXRoKTsgfSA8L3N0eWxlPjxjbGlwUGF0aCBpZD0iY2xpcHBhdGgiPjxyZWN0IGNsYXNzPSJjbHMtMTQiIHg9IjAiIHk9IjAiIHdpZHRoPSIxOTQxLjY4IiBoZWlnaHQ9IjY3NS44NyI+PC9yZWN0PjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSJjbGlwcGF0aC0xIj48cmVjdCBjbGFzcz0iY2xzLTE0IiB4PSIyMC4yMSIgeT0iLTk0LjA2IiB3aWR0aD0iMTkwMS4yNSIgaGVpZ2h0PSI4NjQiPjwvcmVjdD48L2NsaXBQYXRoPjxjbGlwUGF0aCBpZD0iY2xpcHBhdGgtMyI+PHJlY3QgY2xhc3M9ImNscy0xNCIgeD0iOTcuNDciIHk9IjEwMi40IiB3aWR0aD0iNjguNjUiIGhlaWdodD0iMzM4LjMxIj48L3JlY3Q+PC9jbGlwUGF0aD48Y2xpcFBhdGggaWQ9ImNsaXBwYXRoLTQiPjxyZWN0IGNsYXNzPSJjbHMtMTQiIHg9Ijk3LjI1IiB5PSIxMDIuMjYiIHdpZHRoPSI2OC44OCIgaGVpZ2h0PSIzMzguNjQiPjwvcmVjdD48L2NsaXBQYXRoPjxjbGlwUGF0aCBpZD0iY2xpcHBhdGgtNSI+PHJlY3QgY2xhc3M9ImNscy0xNCIgeD0iMjAuMjEiIHk9Ii05NC4wNiIgd2lkdGg9IjE5MDEuMjUiIGhlaWdodD0iODY0Ij48L3JlY3Q+PC9jbGlwUGF0aD48Y2xpcFBhdGggaWQ9ImNsaXBwYXRoLTYiPjxyZWN0IGNsYXNzPSJjbHMtMTQiIHg9IjIwLjIxIiB5PSItOTQuMDYiIHdpZHRoPSIxOTAxLjI1IiBoZWlnaHQ9Ijg2NCI+PC9yZWN0PjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSJjbGlwcGF0aC03Ij48cmVjdCBjbGFzcz0iY2xzLTE0IiB4PSIxODAuNTEiIHk9IjM3MS40IiB3aWR0aD0iMTcyLjQiIGhlaWdodD0iNzAuMDQiPjwvcmVjdD48L2NsaXBQYXRoPjxjbGlwUGF0aCBpZD0iY2xpcHBhdGgtOCI+PHBvbHlnb24gY2xhc3M9ImNscy0xNCIgcG9pbnRzPSIxODAuODkgNDQwLjcyIDM1Mi44NCA0NDAuNzIgMjg0LjE5IDM3Mi4wNiAxODAuODkgMzcyLjA2IDE4MC44OSA0NDAuNzIiPjwvcG9seWdvbj48L2NsaXBQYXRoPjxjbGlwUGF0aCBpZD0iY2xpcHBhdGgtOSI+PHJlY3QgY2xhc3M9ImNscy0xNCIgeD0iMTgwLjc3IiB5PSIzNzIuMDIiIHdpZHRoPSIxNzIuMDgiIGhlaWdodD0iNjguODgiPjwvcmVjdD48L2NsaXBQYXRoPjxjbGlwUGF0aCBpZD0iY2xpcHBhdGgtMTAiPjxyZWN0IGNsYXNzPSJjbHMtMTQiIHg9IjIwLjIxIiB5PSItOTQuMDYiIHdpZHRoPSIxOTAxLjI1IiBoZWlnaHQ9Ijg2NCI+PC9yZWN0PjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSJjbGlwcGF0aC0xMSI+PHJlY3QgY2xhc3M9ImNscy0xNCIgeD0iMjAuMjEiIHk9Ii05NC4wNiIgd2lkdGg9IjE5MDEuMjUiIGhlaWdodD0iODY0Ij48L3JlY3Q+PC9jbGlwUGF0aD48Y2xpcFBhdGggaWQ9ImNsaXBwYXRoLTEyIj48cmVjdCBjbGFzcz0iY2xzLTE0IiB4PSIxODAuNTEiIHk9IjEwMi4wMiIgd2lkdGg9IjE3Mi40IiBoZWlnaHQ9IjY5LjI3Ij48L3JlY3Q+PC9jbGlwUGF0aD48Y2xpcFBhdGggaWQ9ImNsaXBwYXRoLTEzIj48cG9seWdvbiBjbGFzcz0iY2xzLTE0IiBwb2ludHM9IjE4MC44OSAxNzEuMDYgMjg0LjE5IDE3MS4wNiAzNTIuODQgMTAyLjQxIDE4MC44OSAxMDIuNDEgMTgwLjg5IDE3MS4wNiI+PC9wb2x5Z29uPjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSJjbGlwcGF0aC0xNCI+PHJlY3QgY2xhc3M9ImNscy0xNCIgeD0iMTgwLjc3IiB5PSIxMDIuMjYiIHdpZHRoPSIxNzIuMDgiIGhlaWdodD0iNjguODgiPjwvcmVjdD48L2NsaXBQYXRoPjxjbGlwUGF0aCBpZD0iY2xpcHBhdGgtMTUiPjxyZWN0IGNsYXNzPSJjbHMtMTQiIHg9IjIwLjIxIiB5PSItOTQuMDYiIHdpZHRoPSIxOTAxLjI1IiBoZWlnaHQ9Ijg2NCI+PC9yZWN0PjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSJjbGlwcGF0aC0xNiI+PHJlY3QgY2xhc3M9ImNscy0xNCIgeD0iMjAuMjEiIHk9Ii05NC4wNiIgd2lkdGg9IjE5MDEuMjUiIGhlaWdodD0iODY0Ij48L3JlY3Q+PC9jbGlwUGF0aD48Y2xpcFBhdGggaWQ9ImNsaXBwYXRoLTE3Ij48cmVjdCBjbGFzcz0iY2xzLTE0IiB4PSIyOTkuMDQiIHk9IjEwOC45NSIgd2lkdGg9IjY5LjI3IiBoZWlnaHQ9IjMyNS41NyI+PC9yZWN0PjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSJjbGlwcGF0aC0xOCI+PHBvbHlnb24gY2xhc3M9ImNscy0xNCIgcG9pbnRzPSIyOTkuMjcgMTc3LjU2IDI5OS4yNyAzNjUuODIgMzY3LjkyIDQzNC40OCAzNjcuOTIgMTA5LjAxIDI5OS4yNyAxNzcuNTYiPjwvcG9seWdvbj48L2NsaXBQYXRoPjxjbGlwUGF0aCBpZD0iY2xpcHBhdGgtMTkiPjxyZWN0IGNsYXNzPSJjbHMtMTQiIHg9IjI5OS4wOSIgeT0iMTA4Ljk4IiB3aWR0aD0iNjguODgiIGhlaWdodD0iMzI1LjY4Ij48L3JlY3Q+PC9jbGlwUGF0aD48Y2xpcFBhdGggaWQ9ImNsaXBwYXRoLTIwIj48cmVjdCBjbGFzcz0iY2xzLTE0IiB4PSIyMC4yMSIgeT0iLTk0LjA2IiB3aWR0aD0iMTkwMS4yNSIgaGVpZ2h0PSI4NjQiPjwvcmVjdD48L2NsaXBQYXRoPjxjbGlwUGF0aCBpZD0iY2xpcHBhdGgtMjEiPjxyZWN0IGNsYXNzPSJjbHMtMTQiIHg9IjIwLjIxIiB5PSItOTQuMDYiIHdpZHRoPSIxOTAxLjI1IiBoZWlnaHQ9Ijg2NCI+PC9yZWN0PjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSJjbGlwcGF0aC0yMiI+PHJlY3QgY2xhc3M9ImNscy0xNCIgeD0iNTA3LjciIHk9IjE4Mi41IiB3aWR0aD0iMTMzMS43IiBoZWlnaHQ9IjE3OC44MSI+PC9yZWN0PjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSJjbGlwcGF0aC0yMyI+PHBhdGggY2xhc3M9ImNscy0xNCIgZD0iTTE3MDguMDMsMzU3LjY3aDEzMS4xM3YtMzMuNzFoLTkzLjQ5di0zNi4xNmg4MS4xOXYtMzMuNzFoLTgxLjE5di0zNC45M2g5Mi4yNnYtMzMuNzFoLTEyOS45djE3Mi4yMlpNMTYwMS4wMSwzNTcuNjdoMzcuODl2LTEzNy4yOGg1Mi40di0zNC45NGgtMTQyLjY5djM0Ljk0aDUyLjR2MTM3LjI4Wk0xNDkyLjI3LDM1Ny42N2gzNy44OXYtMTcyLjIyaC0zNy44OXYxNzIuMjJaTTEyOTYuMTksMzU3LjY3aDM3LjR2LTEwOS40OWw4My40LDEwOS40OGgzMi4yM3YtMTcyLjIxaC0zNy40djEwNi4wM2wtODAuNjktMTA2LjAzaC0zNC45NHYxNzIuMjJaTTExNTYuMiwyNjkuMXYtNDkuNDVoMzcuNjRjMTguNDUsMCwyOS43Nyw4LjM2LDI5Ljc3LDI0LjZ2LjQ5YzAsMTQuNTEtMTAuNTgsMjQuMzUtMjkuMDMsMjQuMzVoLTM4LjM4Wk0xMTE4LjMxLDM1Ny42N2gzNy44OXYtNTUuMTFoMjkuNzdsMzYuOSw1NS4xMWg0NC4yOWwtNDIuMDYtNjEuNTFjMjEuODktOC4xMiwzNi45LTI1LjU4LDM2LjktNTMuMzl2LS40OWMwLTE2LjI0LTUuMTctMjkuNzctMTQuNzctMzkuMzYtMTEuMzEtMTEuMzItMjguMjgtMTcuNDctNTAuMTgtMTcuNDdoLTc4LjczdjE3Mi4yMlpNOTkzLjM0LDMyNS42OWMtMzAuNTEsMC01Mi4xNi0yNC42LTUyLjE2LTU0LjEydi0uNDljMC0yOS41MiwyMS4xNi01My42Myw1MS42Ni01My42M3M1Mi4xNSwyNC42LDUyLjE1LDU0LjEydi40OWMwLDI5LjUyLTIxLjE2LDUzLjYzLTUxLjY2LDUzLjYzTTk5Mi44NiwzNjAuNjJjNTMuMTQsMCw5MS43Ny00MC4xLDkxLjc3LTg5LjA2di0uNDljLS4wMS00OC45Ni0zOC4xNC04OC41Ny05MS4yOS04OC41N3MtOTEuNzcsNDAuMS05MS43Nyw4OS4wNnYuNDljMCw0OC45NiwzOC4xMyw4OC41Nyw5MS4yOCw4OC41N003ODQuMjMsMzI1LjY5Yy0zMC41MSwwLTUyLjE1LTI0LjYtNTIuMTUtNTQuMTJ2LS40OWMwLTI5LjUyLDIxLjE2LTUzLjYzLDUxLjY3LTUzLjYzczUyLjE1LDI0LjYsNTIuMTUsNTQuMTJ2LjQ5YzAsMjkuNTItMjEuMTYsNTMuNjMtNTEuNjcsNTMuNjNNNzgzLjc0LDM2MC42MmM1My4xNCwwLDkxLjc2LTQwLjEsOTEuNzYtODkuMDZ2LS40OWMwLTQ4Ljk2LTM4LjEzLTg4LjU3LTkxLjI3LTg4LjU3cy05MS43Niw0MC4xLTkxLjc2LDg5LjA2di40OWMwLDQ4Ljk2LDM4LjEzLDg4LjU3LDkxLjI3LDg4LjU3TTU3NC44NiwyMTkuNjVjMzEsMCw1MS45MSwyMS40LDUxLjkxLDUxLjkxdi40OWMwLDMwLjUtMjAuOTEsNTEuNDItNTEuOTEsNTEuNDJoLTI5LjI3di0xMDMuODJoMjkuMjdaTTUwNy43LDM1Ny42N2g2Ny4xNmM1NC4xMiwwLDkxLjUyLTM3LjY0LDkxLjUyLTg2LjExdi0uNDljMC00OC40Ny0zNy4zOS04NS42Mi05MS41Mi04NS42MmgtNjcuMTZ2MTcyLjIyWiI+PC9wYXRoPjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSJjbGlwcGF0aC0yNCI+PHJlY3QgY2xhc3M9ImNscy0xNCIgeD0iNTA3LjY1IiB5PSIxODIuNDIiIHdpZHRoPSIxMzMxLjUyIiBoZWlnaHQ9IjE3OC4zMiI+PC9yZWN0PjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSJjbGlwcGF0aC0yNSI+PHJlY3QgY2xhc3M9ImNscy0xNCIgeD0iMjAuMjEiIHk9Ii05NC4wNiIgd2lkdGg9IjE5MDEuMjUiIGhlaWdodD0iODY0Ij48L3JlY3Q+PC9jbGlwUGF0aD48L2RlZnM+PGcgaWQ9IlZyc3R2YV8xLTIiIGRhdGEtbmFtZT0iVnJzdHZhIDEiPjxnIGNsYXNzPSJjbHMtMzAiPjxnIGNsYXNzPSJjbHMtMTYiPjxnIGNsYXNzPSJjbHMtMjEiPjxnIGNsYXNzPSJjbHMtMTciPjxnIGNsYXNzPSJjbHMtNyI+PHJlY3QgY2xhc3M9ImNscy0yMiIgeD0iOTcuNDciIHk9IjEwMi40IiB3aWR0aD0iNjguNjUiIGhlaWdodD0iMzM4LjQ0Ij48L3JlY3Q+PC9nPjwvZz48L2c+PGcgY2xhc3M9ImNscy0xOCI+PGcgY2xhc3M9ImNscy0yIj48ZyBjbGFzcz0iY2xzLTMiPjxnIGNsYXNzPSJjbHMtMjAiPjxnIGNsYXNzPSJjbHMtMTciPjxnIGNsYXNzPSJjbHMtMTAiPjxyZWN0IGNsYXNzPSJjbHMtMjIiIHg9IjE3NS44OSIgeT0iOTcuNDEiIHdpZHRoPSIxOTcuMDMiIGhlaWdodD0iMzQ4LjY2Ij48L3JlY3Q+PC9nPjwvZz48L2c+PC9nPjwvZz48L2c+PGcgY2xhc3M9ImNscy0xMSI+PGcgY2xhc3M9ImNscy0xMyI+PGcgY2xhc3M9ImNscy0yNCI+PGcgY2xhc3M9ImNscy0yOCI+PGcgY2xhc3M9ImNscy0xNyI+PGcgY2xhc3M9ImNscy0yNSI+PHJlY3QgY2xhc3M9ImNscy0yMiIgeD0iMTc1Ljg5IiB5PSI5Ny40MSIgd2lkdGg9IjE5Ny4wMyIgaGVpZ2h0PSIzNDguNjYiPjwvcmVjdD48L2c+PC9nPjwvZz48L2c+PC9nPjwvZz48ZyBjbGFzcz0iY2xzLTUiPjxnIGNsYXNzPSJjbHMtMjciPjxnIGNsYXNzPSJjbHMtNCI+PGcgY2xhc3M9ImNscy02Ij48ZyBjbGFzcz0iY2xzLTE3Ij48ZyBjbGFzcz0iY2xzLTI2Ij48cmVjdCBjbGFzcz0iY2xzLTIyIiB4PSIxNzUuODkiIHk9Ijk3LjQxIiB3aWR0aD0iMTk3LjAzIiBoZWlnaHQ9IjM0OC42NiI+PC9yZWN0PjwvZz48L2c+PC9nPjwvZz48L2c+PC9nPjxnIGNsYXNzPSJjbHMtMTkiPjxnIGNsYXNzPSJjbHMtMSI+PGcgY2xhc3M9ImNscy04Ij48ZyBjbGFzcz0iY2xzLTkiPjxnIGNsYXNzPSJjbHMtMTciPjxnIGNsYXNzPSJjbHMtMjkiPjxyZWN0IGNsYXNzPSJjbHMtMTUiIHg9IjUwNy43IiB5PSIxODIuNSIgd2lkdGg9IjEzMzEuNyIgaGVpZ2h0PSIxNzguMTIiPjwvcmVjdD48L2c+PC9nPjwvZz48L2c+PC9nPjwvZz48ZyBjbGFzcz0iY2xzLTEyIj48cGF0aCBjbGFzcz0iY2xzLTE1IiBkPSJNNTYzLjk1LDQ5NS4yNWg2LjY2bDM5LjY5LDUwLjQ5di01MC40OWg2LjkzdjYzaC01LjY3bC00MC42OC01MS42NnY1MS42NmgtNi45M3YtNjNaIj48L3BhdGg+PHBhdGggY2xhc3M9ImNscy0xNSIgZD0iTTYzMS4yNiw1MzUuMTJ2LS4xOGMwLTEzLjQxLDkuNDUtMjQuMjEsMjIuMzItMjQuMjEsMTMuNzcsMCwyMS42OSwxMC45OCwyMS42OSwyNC41NywwLC45LDAsMS40NC0uMDksMi4yNWgtMzYuOWMuOTksMTAuMDgsOC4xLDE1Ljc1LDE2LjM4LDE1Ljc1LDYuMzksMCwxMC44OS0yLjYxLDE0LjY3LTYuNTdsNC4zMiwzLjg3Yy00LjY4LDUuMjItMTAuMzUsOC43My0xOS4xNyw4LjczLTEyLjc4LDAtMjMuMjItOS44MS0yMy4yMi0yNC4yMVpNNjY4LjI1LDUzMi40MmMtLjcyLTguNDYtNS41OC0xNS44NC0xNC44NS0xNS44NC04LjEsMC0xNC4yMiw2Ljc1LTE1LjEyLDE1Ljg0aDI5Ljk3WiI+PC9wYXRoPjxwYXRoIGNsYXNzPSJjbHMtMTUiIGQ9Ik02NzkuNTgsNTcyLjQ3di01LjY3YzEuMDguMTgsMi40My4yNywzLjQyLjI3LDMuMTUsMCw1LjMxLTEuODksNS4zMS02LjIxdi00OS4xNGg2LjkzdjQ5LjIzYzAsOC4xOS00LjMyLDExLjk3LTExLjM0LDExLjk3LTEuNjIsMC0yLjc5LS4wOS00LjMyLS40NVpNNjg3Ljg2LDQ5My45aDcuOTJ2Ny42NWgtNy45MnYtNy42NVoiPjwvcGF0aD48cGF0aCBjbGFzcz0iY2xzLTE1IiBkPSJNNzA3LjAzLDUxMS43Mmg3LjY1bDE1LjY2LDM4LjYxLDE1Ljc1LTM4LjYxaDcuNDdsLTIwLjI1LDQ2Ljg5aC02LjEybC0yMC4xNi00Ni44OVoiPjwvcGF0aD48cGF0aCBjbGFzcz0iY2xzLTE1IiBkPSJNNzU5LjEzLDUzNS4xMnYtLjE4YzAtMTMuNDEsOS40NS0yNC4yMSwyMi4zMi0yNC4yMSwxMy43NywwLDIxLjY5LDEwLjk4LDIxLjY5LDI0LjU3LDAsLjksMCwxLjQ0LS4wOSwyLjI1aC0zNi45Yy45OSwxMC4wOCw4LjEsMTUuNzUsMTYuMzgsMTUuNzUsNi4zOSwwLDEwLjg5LTIuNjEsMTQuNjctNi41N2w0LjMyLDMuODdjLTQuNjgsNS4yMi0xMC4zNSw4LjczLTE5LjE3LDguNzMtMTIuNzgsMC0yMy4yMi05LjgxLTIzLjIyLTI0LjIxWk03OTYuMTIsNTMyLjQyYy0uNzItOC40Ni01LjU4LTE1Ljg0LTE0Ljg1LTE1Ljg0LTguMSwwLTE0LjIyLDYuNzUtMTUuMTIsMTUuODRoMjkuOTdaTTc4NC40Miw1MDQuN2gtNi4xMmwtOS41NC0xMS43OWg1Ljk0bDYuNzUsNi4wMyw2Ljc1LTYuMDNoNS43NmwtOS41NCwxMS43OVoiPjwvcGF0aD48cGF0aCBjbGFzcz0iY2xzLTE1IiBkPSJNODE3Ljk4LDU0NS45MnYtMjguMDhoLTYuNDh2LTYuMTJoNi40OHYtMTQuMDRoNi45M3YxNC4wNGgxNC43NnY2LjEyaC0xNC43NnYyNy4xOGMwLDUuNjcsMy4xNSw3Ljc0LDcuODMsNy43NCwyLjM0LDAsNC4zMi0uNDUsNi43NS0xLjYydjUuOTRjLTIuNDMsMS4yNi01LjA0LDEuOTgtOC4zNywxLjk4LTcuNDcsMC0xMy4xNC0zLjY5LTEzLjE0LTEzLjE0WiI+PC9wYXRoPjxwYXRoIGNsYXNzPSJjbHMtMTUiIGQ9Ik04NDguMzEsNTUyLjMxbDMuNTEtNC45NWM1LjA0LDMuNzgsMTAuNjIsNS45NCwxNi4xMSw1Ljk0czkuNjMtMi44OCw5LjYzLTcuMzh2LS4xOGMwLTQuNjgtNS40OS02LjQ4LTExLjYxLTguMTktNy4yOS0yLjA3LTE1LjM5LTQuNTktMTUuMzktMTMuMTR2LS4xOGMwLTguMDEsNi42Ni0xMy4zMiwxNS44NC0xMy4zMiw1LjY3LDAsMTEuOTcsMS45OCwxNi43NCw1LjEzbC0zLjE1LDUuMjJjLTQuMzItMi43OS05LjI3LTQuNS0xMy43Ny00LjUtNS40OSwwLTksMi44OC05LDYuNzV2LjE4YzAsNC40MSw1Ljc2LDYuMTIsMTEuOTcsOC4wMSw3LjIsMi4xNiwxNC45NCw0Ljk1LDE0Ljk0LDEzLjMydi4xOGMwLDguODItNy4yOSwxMy45NS0xNi41NiwxMy45NS02LjY2LDAtMTQuMDQtMi42MS0xOS4yNi02Ljg0Wk04NzAuMTgsNTA0LjdoLTYuMTJsLTkuNTQtMTEuNzloNS45NGw2Ljc1LDYuMDMsNi43NS02LjAzaDUuNzZsLTkuNTQsMTEuNzlaIj48L3BhdGg+PHBhdGggY2xhc3M9ImNscy0xNSIgZD0iTTg5Ny44OSw1MTEuNzJoNi45M3Y0Ni41M2gtNi45M3YtNDYuNTNaTTkwNy4wNyw0OTEuNjVsNy4yLDMuMzMtMTAuMjYsOS43MmgtNS40bDguNDYtMTMuMDVaIj48L3BhdGg+PHBhdGggY2xhc3M9ImNscy0xNSIgZD0iTTk0My44OCw1MTEuNzJoNy42NWwxNS42NiwzOC42MSwxNS43NS0zOC42MWg3LjQ3bC0yMC4yNSw0Ni44OWgtNi4xMmwtMjAuMTYtNDYuODlaIj48L3BhdGg+PHBhdGggY2xhc3M9ImNscy0xNSIgZD0iTTEwMzUuMDQsNTExLjcyaDcuMzhsLTE5LjUzLDQ4LjA2Yy0zLjk2LDkuNjMtOC40NiwxMy4xNC0xNS40OCwxMy4xNC0zLjg3LDAtNi43NS0uODEtOS45LTIuMzRsMi4zNC01LjQ5YzIuMjUsMS4xNyw0LjMyLDEuNzEsNy4yOSwxLjcxLDQuMTQsMCw2Ljc1LTIuMTYsOS41NC04LjczbC0yMS4xNS00Ni4zNWg3LjY1bDE2LjkyLDM4Ljc5LDE0Ljk0LTM4Ljc5Wk0xMDI0Ljk2LDQ5MS42NWw3LjIsMy4zMy0xMC4yNiw5LjcyaC01LjRsOC40Ni0xMy4wNVoiPjwvcGF0aD48cGF0aCBjbGFzcz0iY2xzLTE1IiBkPSJNMTA1My42Niw1MTEuNzJoNi45M3YxMi4xNWMzLjQyLTcuNzQsMTAuMTctMTMuMzIsMTguOTktMTIuOTZ2Ny40N2gtLjU0Yy0xMC4xNywwLTE4LjQ1LDcuMjktMTguNDUsMjEuMzN2MTguNTRoLTYuOTN2LTQ2LjUzWiI+PC9wYXRoPjxwYXRoIGNsYXNzPSJjbHMtMTUiIGQ9Ik0xMDg1LjUyLDUzNS4yMXYtLjE4YzAtMTMuMTQsMTAuMjYtMjQuMywyNC4zLTI0LjNzMjQuMjEsMTAuOTgsMjQuMjEsMjQuMTJ2LjE4YzAsMTMuMTQtMTAuMzUsMjQuMy0yNC4zOSwyNC4zcy0yNC4xMi0xMC45OC0yNC4xMi0yNC4xMlpNMTEyNi45Miw1MzUuMjF2LS4xOGMwLTkuOTktNy40Ny0xOC4xOC0xNy4yOC0xOC4xOHMtMTcuMDEsOC4xOS0xNy4wMSwxOHYuMThjMCw5Ljk5LDcuMzgsMTguMDksMTcuMTksMTguMDlzMTcuMS04LjEsMTcuMS0xNy45MVoiPjwvcGF0aD48cGF0aCBjbGFzcz0iY2xzLTE1IiBkPSJNMTE1My43Myw1NDkuMzR2OC45MWgtNi45M3YtNjUuN2g2LjkzdjI4LjUzYzMuNzgtNS41OCw5LjI3LTEwLjM1LDE3LjgyLTEwLjM1LDExLjE2LDAsMjIuMjMsOC44MiwyMi4yMywyNC4xMnYuMThjMCwxNS4yMS0xMC45OCwyNC4yMS0yMi4yMywyNC4yMS04LjY0LDAtMTQuMjItNC42OC0xNy44Mi05LjlaTTExODYuNjcsNTM1LjEydi0uMThjMC0xMC45OC03LjU2LTE4LTE2LjM4LTE4cy0xNi44Myw3LjI5LTE2LjgzLDE3Ljkxdi4xOGMwLDEwLjgsOC4xOSwxOCwxNi44MywxOHMxNi4zOC02LjY2LDE2LjM4LTE3LjkxWiI+PC9wYXRoPjxwYXRoIGNsYXNzPSJjbHMtMTUiIGQ9Ik0xMjAzLjk0LDUzNS4yMXYtLjE4YzAtMTMuMTQsMTAuMjYtMjQuMywyMy44NS0yNC4zLDguODIsMCwxNC4zMSwzLjY5LDE4LjYzLDguMjhsLTQuNTksNC44NmMtMy42OS0zLjg3LTcuODMtNy4wMi0xNC4xMy03LjAyLTkuNDUsMC0xNi42NSw4LjAxLTE2LjY1LDE4di4xOGMwLDEwLjA4LDcuMzgsMTguMDksMTcuMSwxOC4wOSw1Ljk0LDAsMTAuNTMtMi45NywxNC4yMi02LjkzbDQuNDEsNC4xNGMtNC42OCw1LjIyLTEwLjI2LDktMTguOTksOS0xMy41OSwwLTIzLjg1LTExLjA3LTIzLjg1LTI0LjEyWiI+PC9wYXRoPjxwYXRoIGNsYXNzPSJjbHMtMTUiIGQ9Ik0xMjU0LjI1LDUzNS4xMnYtLjE4YzAtMTMuNDEsOS40NS0yNC4yMSwyMi4zMi0yNC4yMSwxMy43NywwLDIxLjY5LDEwLjk4LDIxLjY5LDI0LjU3LDAsLjksMCwxLjQ0LS4wOSwyLjI1aC0zNi45Yy45OSwxMC4wOCw4LjEsMTUuNzUsMTYuMzgsMTUuNzUsNi4zOSwwLDEwLjg5LTIuNjEsMTQuNjctNi41N2w0LjMyLDMuODdjLTQuNjgsNS4yMi0xMC4zNSw4LjczLTE5LjE3LDguNzMtMTIuNzgsMC0yMy4yMi05LjgxLTIzLjIyLTI0LjIxWk0xMjkxLjIzLDUzMi40MmMtLjcyLTguNDYtNS41OC0xNS44NC0xNC44NS0xNS44NC04LjEsMC0xNC4yMiw2Ljc1LTE1LjEyLDE1Ljg0aDI5Ljk3WiI+PC9wYXRoPjxwYXRoIGNsYXNzPSJjbHMtMTUiIGQ9Ik0xMzM1LjIzLDUzNS4xMnYtLjE4YzAtMTUuMjEsMTEuMDctMjQuMjEsMjIuMjMtMjQuMjEsOC42NCwwLDE0LjIyLDQuNjgsMTcuODIsOS45di0yOC4wOGg2LjkzdjY1LjdoLTYuOTN2LTkuMzZjLTMuNzgsNS41OC05LjI3LDEwLjM1LTE3LjgyLDEwLjM1LTExLjE2LDAtMjIuMjMtOC44Mi0yMi4yMy0yNC4xMlpNMTM3NS41NSw1MzUuMDN2LS4xOGMwLTEwLjcxLTguMTktMTcuOTEtMTYuODMtMTcuOTFzLTE2LjM4LDYuNjYtMTYuMzgsMTcuOTF2LjE4YzAsMTAuOTgsNy41NiwxOCwxNi4zOCwxOHMxNi44My03LjI5LDE2LjgzLTE4WiI+PC9wYXRoPjxwYXRoIGNsYXNzPSJjbHMtMTUiIGQ9Ik0xMzkzLjM3LDUxMS43Mmg3LjY1bDE1LjY2LDM4LjYxLDE1Ljc1LTM4LjYxaDcuNDdsLTIwLjI1LDQ2Ljg5aC02LjEybC0yMC4xNi00Ni44OVoiPjwvcGF0aD48cGF0aCBjbGFzcz0iY2xzLTE1IiBkPSJNMTQ0NS40Nyw1MzUuMTJ2LS4xOGMwLTEzLjQxLDkuNDUtMjQuMjEsMjIuMzItMjQuMjEsMTMuNzcsMCwyMS42OSwxMC45OCwyMS42OSwyNC41NywwLC45LDAsMS40NC0uMDksMi4yNWgtMzYuOWMuOTksMTAuMDgsOC4xLDE1Ljc1LDE2LjM4LDE1Ljc1LDYuMzksMCwxMC44OS0yLjYxLDE0LjY3LTYuNTdsNC4zMiwzLjg3Yy00LjY4LDUuMjItMTAuMzUsOC43My0xOS4xNyw4LjczLTEyLjc4LDAtMjMuMjItOS44MS0yMy4yMi0yNC4yMVpNMTQ4Mi40Niw1MzIuNDJjLS43Mi04LjQ2LTUuNTgtMTUuODQtMTQuODUtMTUuODQtOC4xLDAtMTQuMjIsNi43NS0xNS4xMiwxNS44NGgyOS45N1oiPjwvcGF0aD48cGF0aCBjbGFzcz0iY2xzLTE1IiBkPSJNMTUxNi42NSw1MDQuN2gtNi4xMmwtOS41NC0xMS43OWg1Ljk0bDYuNzUsNi4wMyw2Ljc1LTYuMDNoNS43NmwtOS41NCwxMS43OVpNMTUwMS44OSw1MTEuNzJoNi45M3YxMi4xNWMzLjQyLTcuNzQsMTAuMTctMTMuMzIsMTguOTktMTIuOTZ2Ny40N2gtLjU0Yy0xMC4xNywwLTE4LjQ1LDcuMjktMTguNDUsMjEuMzN2MTguNTRoLTYuOTN2LTQ2LjUzWiI+PC9wYXRoPjxwYXRoIGNsYXNzPSJjbHMtMTUiIGQ9Ik0xNTM5LjI0LDUxMS43Mmg2LjkzdjQ2LjUzaC02Ljkzdi00Ni41M1pNMTU0OC40Miw0OTEuNjVsNy4yLDMuMzMtMTAuMjYsOS43MmgtNS40bDguNDYtMTMuMDVaIj48L3BhdGg+PHBhdGggY2xhc3M9ImNscy0xNSIgZD0iTTE1ODUuMjIsNTExLjcyaDcuNjVsMTUuNjYsMzguNjEsMTUuNzUtMzguNjFoNy40N2wtMjAuMjUsNDYuODloLTYuMTJsLTIwLjE2LTQ2Ljg5WiI+PC9wYXRoPjxwYXRoIGNsYXNzPSJjbHMtMTUiIGQ9Ik0xNjY4LjU1LDUyNi45M3YtLjE4YzAtMTcuODIsMTMuMzItMzIuNTgsMzEuODYtMzIuNTgsMTEuNDMsMCwxOC4yNyw0LjA1LDI0LjU3LDkuOTlsLTQuODYsNS4yMmMtNS4zMS01LjA0LTExLjI1LTguNjQtMTkuOC04LjY0LTEzLjk1LDAtMjQuMzksMTEuMzQtMjQuMzksMjUuODN2LjE4YzAsMTQuNTgsMTAuNTMsMjYuMDEsMjQuMzksMjYuMDEsOC42NCwwLDE0LjMxLTMuMzMsMjAuMzQtOS4wOWw0LjY4LDQuNTljLTYuNTcsNi42Ni0xMy43NywxMS4wNy0yNS4yLDExLjA3LTE4LjE4LDAtMzEuNTktMTQuMzEtMzEuNTktMzIuNFpNMTcwMi45Myw0ODguNzdoLTYuNDhsLTkuOS0xMC42Mmg2LjQ4bDYuNzUsNS40LDYuNzUtNS40aDYuM2wtOS45LDEwLjYyWiI+PC9wYXRoPjxwYXRoIGNsYXNzPSJjbHMtMTUiIGQ9Ik0xNzM4LjAyLDQ5NS4yNWgyNy4wOWM3Ljc0LDAsMTMuOTUsMi4zNCwxNy45MSw2LjMsMy4wNiwzLjA2LDQuODYsNy40Nyw0Ljg2LDEyLjQydi4xOGMwLDEwLjQ0LTcuMiwxNi41Ni0xNy4xLDE4LjM2bDE5LjM1LDI1Ljc0aC04LjczbC0xOC4yNy0yNC40OGgtMTh2MjQuNDhoLTcuMTF2LTYzWk0xNzY0LjQ4LDUyNy4zOGM5LjQ1LDAsMTYuMi00Ljg2LDE2LjItMTIuOTZ2LS4xOGMwLTcuNzQtNS45NC0xMi40Mi0xNi4xMS0xMi40MmgtMTkuNDR2MjUuNTZoMTkuMzVaIj48L3BhdGg+PC9nPjxyZWN0IGNsYXNzPSJjbHMtMjMiIHg9Ijk3LjQ3IiB5PSIxMDIuNCIgd2lkdGg9IjY4LjY1IiBoZWlnaHQ9IjMzOC4zMSI+PC9yZWN0PjxyZWN0IGNsYXNzPSJjbHMtMjMiIHg9IjE3NS44OSIgeT0iOTcuNDEiIHdpZHRoPSIxOTcuMDMiIGhlaWdodD0iMzQ4LjMxIj48L3JlY3Q+PHJlY3QgY2xhc3M9ImNscy0yMyIgeD0iNTA3LjciIHk9IjE4Mi41IiB3aWR0aD0iMTMzMS40NiIgaGVpZ2h0PSIxNzguMTIiPjwvcmVjdD48L2c+PC9nPjwvZz48L3N2Zz4g" alt="DOORNITE – Největší výrobce dveří v ČR">
+      <span class="top-note">Testovací prostředí chatbota <b>· Chatbotique.eu</b></span>
+    </header>
+    <main class="panel">
+      <section class="text">
+        <h1>
+          <span class="line l1"><span>Testovací</span></span>
+          <span class="line l2"><span>prostředí</span></span>
+        </h1>
+        <div class="rule" role="presentation"></div>
+        <p class="lead">
+          Virtuální poradce pro <strong>interiérové dveře, zárubně a podlahy DOORNITE</strong>. Pomůže vybrat
+          dveře, dekor i povrch, vysvětlí rozdíly mezi bezpečnostními, akustickými a protipožárními dveřmi
+          a doporučí nejbližší značkovou prodejnu.
+        </p>
+        <button type="button" class="cta" id="open-chat">
+          Vyzkoušet poradce
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+        </button>
+        <ul class="stats">
+          <li><b data-count="69" data-suffix="+">69+</b><span>let na trhu</span></li>
+          <li><b data-count="70000" data-suffix="+">70 000+</b><span>variant dveří</span></li>
+          <li><b data-count="458">458</b><span>prodejních míst</span></li>
+        </ul>
+      </section>
+
+      <div class="art" aria-hidden="true">
+        <div class="scene">
+          <div class="bracket"></div>
+          <div class="frame">
+            <div class="opening">
+              <div class="leaf">
+                <div class="decor d-clara"></div>
+                <div class="decor overlay d-oak"></div>
+                <div class="decor overlay d-protecta"></div>
+                <div class="decor overlay d-seg"></div>
+                <span class="handle"></span>
+              </div>
+            </div>
+          </div>
+          <div class="tags">
+            <div class="tagset"><span>3x broušený</span><span>3x lakovaný</span><span>Maximální hladkost</span></div>
+            <div class="tagset"><span>CPL laminát</span><span>HPL laminát</span></div>
+            <div class="tagset"><span>RC2 a RC3</span></div>
+            <div class="tagset"><span>Ocelová zárubeň SOLECO</span><span>Ochrana proti skřípnutí prstů</span></div>
+          </div>
+          <div class="names">
+            <b>Prémiový lak CLARA</b>
+            <b>Dub přírodní</b>
+            <b>Bezpečnostní dveře PROTECTA</b>
+            <b>SEGURIDAD</b>
+          </div>
+        </div>
+        <div class="swatches">
+          <span class="sw"></span><span class="sw"></span><span class="sw"></span><span class="sw"></span>
+          <p>Více než <b>70 000 variant</b> dveří</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+      if (!reduce) {
+        document.querySelectorAll('[data-count]').forEach(function (el) {
+          var target = +el.getAttribute('data-count'), suffix = el.getAttribute('data-suffix') || '';
+          var start = null, delay = 1300, dur = 1600;
+          el.textContent = '0' + suffix;
+          function step(t) {
+            if (start === null) start = t;
+            var p = Math.min(1, Math.max(0, (t - start - delay) / dur));
+            el.textContent = fmt(Math.round(target * (1 - Math.pow(1 - p, 3)))) + suffix;
+            if (p < 1) requestAnimationFrame(step);
+          }
+          requestAnimationFrame(step);
+        });
+      }
+      document.getElementById('open-chat').addEventListener('click', function () {
+        if (window.voiceflow && window.voiceflow.chat) window.voiceflow.chat.open();
+      });
+    })();
+  </script>
+
+  <!-- ============================================================
+       Chatbotique – integrační kód DOORNITE (popup + chatbot)
+       Vložit těsně před </body>
+       ============================================================ -->
+  <style>
+    .cbq-popup {
+      position: fixed;
+      right: 20px;
+      bottom: 96px;
+      z-index: 2147483000;
+      width: 372px;
+      max-width: calc(100vw - 32px);
+      padding: 46px 18px 18px;
+      background: #fff;
+      border: 1.5px solid #e6e6ea;
+      border-radius: 24px;
+      box-shadow: 0 24px 60px rgba(40, 40, 40, .18), 0 2px 6px rgba(40, 40, 40, .06);
+      font-family: 'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      color: #3c3c3c;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(26px) scale(.94);
+      transform-origin: bottom right;
+      pointer-events: none;
+      transition: opacity .45s ease, transform .6s cubic-bezier(.2, 1.3, .4, 1);
+    }
+    .cbq-popup.cbq-visible { opacity: 1; transform: none; pointer-events: auto; }
+    .cbq-popup [hidden] { display: none !important; }
+    .cbq-popup::before { /* green glow strip */
+      content: ''; position: absolute; left: 24px; right: 24px; top: -1.5px; height: 4px;
+      border-radius: 0 0 4px 4px;
+      background: linear-gradient(90deg, #79ac2b, #b9d58c, #79ac2b);
+      background-size: 200% 100%;
+      animation: cbq-shine 3.5s linear infinite;
+    }
+
+    /* the assistant's head peeking over the card */
+    .cbq-avatar {
+      position: absolute; left: 20px; top: -34px;
+      width: 72px; height: 72px; border-radius: 50%;
+      background: #fff; padding: 3px;
+      box-shadow: 0 0 0 3px #79ac2b, 0 10px 22px rgba(95, 140, 28, .35);
+      transform: scale(.4); opacity: 0;
+    }
+    .cbq-visible .cbq-avatar { animation: cbq-pop .6s cubic-bezier(.3, 1.7, .5, 1) .15s forwards, cbq-nod 5s ease-in-out 1.6s infinite; }
+    .cbq-avatar-img {
+      width: 100%; height: 100%; border-radius: 50%;
+      background: #fff url('https://cm4-production-assets.s3.amazonaws.com/1792055548489-voiceflow_avatar_original_512.png') 50% 20% / 205% no-repeat;
+    }
+    .cbq-online {
+      position: absolute; right: 1px; bottom: 3px;
+      width: 16px; height: 16px; border-radius: 50%;
+      background: #79ac2b; border: 3px solid #fff;
+    }
+    .cbq-online::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid #79ac2b; animation: cbq-ping 2s ease-out infinite; }
+
+    .cbq-head { position: absolute; left: 104px; right: 44px; top: 12px; }
+    .cbq-title { font-size: 15px; font-weight: 700; color: #3c3c3c; line-height: 1.2; }
+    .cbq-status { font-size: 12px; color: #5f8c1c; font-weight: 600; }
+
+    .cbq-bubble {
+      position: relative;
+      margin-top: 6px;
+      padding: 13px 16px;
+      background: #f5f5f7;
+      border-radius: 4px 18px 18px 18px;
+      font-size: 15px; line-height: 1.5; color: #3c3c3c;
+    }
+    .cbq-typing { display: flex; gap: 6px; padding: 4px 0; }
+    .cbq-typing span { width: 8px; height: 8px; border-radius: 50%; animation: cbq-bounce 1.2s infinite ease-in-out; }
+    .cbq-typing span:nth-child(1) { background: #79ac2b; }
+    .cbq-typing span:nth-child(2) { background: #9dc264; animation-delay: .15s; }
+    .cbq-typing span:nth-child(3) { background: #bcd695; animation-delay: .3s; }
+    .cbq-text { animation: cbq-in .45s ease both; }
+    .cbq-text strong { color: #5f8c1c; }
+
+    .cbq-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .cbq-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 999px;
+      border: 1.5px solid #cfe3ad; background: #fff; color: #5f8c1c;
+      font: 600 13.5px/1 'Montserrat', system-ui, sans-serif;
+      cursor: pointer;
+      opacity: 0; transform: translateY(8px);
+      transition: background .2s, color .2s, border-color .2s, transform .2s;
+    }
+    .cbq-chips.cbq-on .cbq-chip { animation: cbq-in .4s ease forwards; }
+    .cbq-chips.cbq-on .cbq-chip:nth-child(2) { animation-delay: .12s; }
+    .cbq-chips.cbq-on .cbq-chip:nth-child(3) { animation-delay: .24s; }
+    .cbq-chip:hover { background: #79ac2b; border-color: #79ac2b; color: #fff; }
+    .cbq-chip svg { width: 14px; height: 14px; }
+
+    .cbq-close {
+      position: absolute; top: 10px; right: 10px;
+      width: 30px; height: 30px;
+      display: flex; align-items: center; justify-content: center;
+      border: 0; background: none; cursor: pointer;
+      color: #8a8a8f; font-size: 22px; line-height: 1;
+      border-radius: 50%;
+    }
+    .cbq-close:hover { background: #f5f5f7; color: #3c3c3c; }
+
+    @keyframes cbq-pop    { to { transform: none; opacity: 1; } }
+    @keyframes cbq-nod    { 0%, 88%, 100% { transform: rotate(0); } 92% { transform: rotate(-7deg); } 96% { transform: rotate(5deg); } }
+    @keyframes cbq-ping   { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(2.1); opacity: 0; } }
+    @keyframes cbq-shine  { from { background-position: 0 0; } to { background-position: 200% 0; } }
+    @keyframes cbq-bounce { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-5px); } }
+    @keyframes cbq-in     { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    @media (max-width: 480px) {
+      .cbq-popup { left: 16px; right: 16px; width: auto; max-width: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cbq-popup { transition: none; }
+      .cbq-popup *, .cbq-popup::before { animation: none !important; }
+      .cbq-avatar { transform: none; opacity: 1; }
+      .cbq-chip { opacity: 1; transform: none; }
+    }
+  </style>
+
+  <div class="cbq-popup" id="cbq-popup" role="dialog" aria-label="Poradce DOORNITE" aria-live="polite">
+    <div class="cbq-avatar"><div class="cbq-avatar-img"></div><span class="cbq-online"></span></div>
+    <div class="cbq-head">
+      <div class="cbq-title">Poradce DOORNITE</div>
+      <div class="cbq-status">online · odpoví hned</div>
+    </div>
+    <div class="cbq-bubble">
+      <div class="cbq-typing" id="cbq-typing"><span></span><span></span><span></span></div>
+      <div class="cbq-text" id="cbq-text" hidden>Dobrý den 👋 Vybíráte nové dveře? Pomůžu s <strong>modelem, dekorem i zárubní</strong> a najdu vám nejbližší prodejnu.</div>
+    </div>
+    <div class="cbq-chips" id="cbq-chips" hidden>
+      <button type="button" class="cbq-chip" data-ask="Pomozte mi vybrat interiérové dveře">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M4 21h16M14 12h.01"/></svg>
+        Vybrat dveře
+      </button>
+      <button type="button" class="cbq-chip" data-ask="Kde je nejbližší prodejna DOORNITE?">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+        Najít prodejnu
+      </button>
+      <button type="button" class="cbq-chip" data-ask="Jak funguje konfigurátor DOORNITE?">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-1.7-1.3-2-2.5-2H16a2 2 0 0 1-2-2V6.5C14 5.3 13.7 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/></svg>
+        Konfigurátor
+      </button>
+    </div>
+    <button type="button" class="cbq-close" id="cbq-close" aria-label="Zavřít">&times;</button>
+  </div>
+
+  <script type="text/javascript">
+    (function () {
+      var SHOW_AFTER_MS = 3600;   // kdy se popup objeví
+      var TYPING_MS     = 1500;   // jak dlouho „píše“
+      var KEY = 'cbq_popup_closed';
+
+      var popup  = document.getElementById('cbq-popup');
+      var typing = document.getElementById('cbq-typing');
+      var text   = document.getElementById('cbq-text');
+      var chips  = document.getElementById('cbq-chips');
+      var close  = document.getElementById('cbq-close');
+
+      function wasClosed() { try { return sessionStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+      function remember()  { try { sessionStorage.setItem(KEY, '1'); } catch (e) {} }
+      function hide()      { popup.classList.remove('cbq-visible'); }
+      function openChat(question) {
+        hide();
+        remember();
+        var chat = window.voiceflow && window.voiceflow.chat;
+        if (!chat) return;
+        chat.open();
+        if (question && typeof chat.interact === 'function') {
+          setTimeout(function () { chat.interact({ type: 'text', payload: question }); }, 900);
+        }
+      }
+
+      if (wasClosed()) return;
+
+      setTimeout(function () {
+        popup.classList.add('cbq-visible');
+        setTimeout(function () {
+          typing.hidden = true;
+          text.hidden = false;
+          chips.hidden = false;
+          setTimeout(function () { chips.classList.add('cbq-on'); }, 250);
+        }, TYPING_MS);
+      }, SHOW_AFTER_MS);
+
+      close.addEventListener('click', function (e) {
+        e.stopPropagation();
+        hide();
+        remember();
+      });
+
+      chips.addEventListener('click', function (e) {
+        var chip = e.target.closest('.cbq-chip');
+        if (!chip) return;
+        e.stopPropagation();
+        openChat(chip.getAttribute('data-ask'));
+      });
+
+      popup.addEventListener('click', function () { openChat(); });
+
+      // Schovat popup, když návštěvník otevře chat přímo přes bublinu
+      window.addEventListener('message', function (e) {
+        var d = e.data;
+        if (typeof d === 'string') { try { d = JSON.parse(d); } catch (err) { return; } }
+        if (d && d.type === 'voiceflow:open') hide();
+      });
+    })();
+  </script>
+
+  <script type="text/javascript">
+    (function(d, t) {
+        var v = d.createElement(t), s = d.getElementsByTagName(t)[0];
+        v.onload = function() {
+          window.voiceflow.chat.load({
+            verify: { projectID: '6b0dbc30cff37870f4e96ffc' },
+            url: 'https://general-runtime.voiceflow.com',
+            voice: {
+              url: 'https://runtime-api.voiceflow.com'
+            },
+            environmentID: 'main',
+            versionVariant: 'published'
+          });
+        }
+        v.src = 'https://cdn.voiceflow.com/widget-next/bundle.mjs'; v.type = 'text/javascript'; s.parentNode.insertBefore(v, s);
+    })(document, 'script');
+  </script>
+  <!-- ============ /Chatbotique – integrační kód DOORNITE ============ -->
+</body>
+</html>
