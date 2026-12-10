@@ -481,9 +481,21 @@
       var input  = document.getElementById('cbq-input');
       var close  = document.getElementById('cbq-close');
 
+      var chatOtevreny = false;   // když je chat otevřený, popup se neukazuje
+
       function wasClosed() { try { return sessionStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
       function remember()  { try { sessionStorage.setItem(KEY, '1'); } catch (e) {} }
       function hide()      { popup.classList.remove('cbq-visible'); }
+
+      // Widget hlásí otevření / zavření chatu zprávou do window.
+      // Hlídáme to hned od začátku, ať se popup neukáže nad už otevřeným chatem.
+      window.addEventListener('message', function (e) {
+        var d = e.data;
+        if (typeof d === 'string') { try { d = JSON.parse(d); } catch (err) { return; } }
+        if (!d || typeof d.type !== 'string') return;
+        if (d.type === 'voiceflow:open') { chatOtevreny = true; hide(); remember(); }
+        if (d.type === 'voiceflow:close') { chatOtevreny = false; }
+      });
       function openChat(question) {
         hide();
         remember();
@@ -492,16 +504,55 @@
         ready.then(function () {
           var chat = window.voiceflow && window.voiceflow.chat;
           if (!chat) return;
+          var poslat = question && typeof chat.interact === 'function';
+          if (poslat) poUvitani(function () { chat.interact({ type: 'text', payload: question }); });
           chat.open();
-          if (question && typeof chat.interact === 'function') {
-            setTimeout(function () { chat.interact({ type: 'text', payload: question }); }, 900);
-          }
         });
+      }
+
+      // Dotaz pošleme až po dopsání uvítací zprávy, jinak by ji widget utnul.
+      // Widget po přijetí odpovědi pošle „voiceflow:interact“, pak ještě text
+      // dopisuje – čekáme, až se jeho obsah přestane měnit.
+      function poUvitani(hotovo) {
+        var konec = false, odpoved = false, ticho = null, pozorovatel = null;
+        var pojistka = setTimeout(dokonci, 15000);
+        function dokonci() {
+          if (konec) return;
+          konec = true;
+          clearTimeout(pojistka); clearTimeout(ticho);
+          window.removeEventListener('message', naZpravu);
+          if (pozorovatel) pozorovatel.disconnect();
+          hotovo();
+        }
+        function root() { var h = document.getElementById('voiceflow-chat'); return h && h.shadowRoot; }
+        function nacita() {
+          var r = root();
+          return !!(r && r.querySelector('.vfrc-typing-indicator--container, .vfrc-loader-with-text'));
+        }
+        function natahni() {
+          clearTimeout(ticho);
+          ticho = setTimeout(function () {
+            if (odpoved || !nacita()) dokonci(); else natahni();
+          }, odpoved ? 700 : 2500);
+        }
+        function naZpravu(e) {
+          var d = e.data;
+          if (typeof d === 'string') { try { d = JSON.parse(d); } catch (err) { return; } }
+          if (d && d.type === 'voiceflow:interact') { odpoved = true; natahni(); }
+        }
+        window.addEventListener('message', naZpravu);
+        var r = root();
+        if (r && window.MutationObserver) {
+          pozorovatel = new MutationObserver(natahni);
+          pozorovatel.observe(r, { childList: true, subtree: true, characterData: true });
+        }
+        natahni();
       }
 
       if (wasClosed()) return;
 
       setTimeout(function () {
+        if (chatOtevreny || wasClosed()) return;
         popup.classList.add('cbq-visible');
         setTimeout(function () {
           typing.hidden = true;
@@ -535,13 +586,6 @@
       });
 
       popup.addEventListener('click', function () { openChat(); });
-
-      // Schovat popup, když návštěvník otevře chat přímo přes bublinu
-      window.addEventListener('message', function (e) {
-        var d = e.data;
-        if (typeof d === 'string') { try { d = JSON.parse(d); } catch (err) { return; } }
-        if (d && d.type === 'voiceflow:open') hide();
-      });
     })();
   </script>
 
@@ -576,6 +620,7 @@
   // takže ikonku vybíráme podle textu. Ikonky dostane jen skupina, kde má ikonku
   // každé tlačítko (úvodní rozcestník vždy). Do DOM widgetu nic nevkládáme,
   // jen tlačítku nastavíme data-w4e-ikona a ikonku vykreslí CSS maska.
+  // Zároveň přeloží pár pevných anglických textů widgetu do češtiny.
   (function () {
     var CARA = 'fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
     var IKONY = {
@@ -632,7 +677,38 @@
       return s;
     }
 
+    // Texty widgetu, které se ve Voiceflow nastavit nedají (dialog nového chatu, popisky tlačítek).
+    var PREKLADY = {
+      'Start new chat': 'Začít nový chat',
+      'Cancel': 'Zrušit',
+      'Restart conversation': 'Začít znovu',
+      'Drop files to upload': 'Přetáhněte sem soubory',
+      'Open chat agent': 'Otevřít chat',
+      'Close chat agent': 'Zavřít chat',
+      'Send': 'Odeslat',
+      'send': 'Odeslat',
+      'scroll': 'Posunout dolů'
+    };
+    var ZPRAVY = '.vfrc-system-response, .vfrc-user-response';
+
+    function preloz(root) {
+      var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n, t;
+      while ((n = w.nextNode())) {
+        t = n.nodeValue.trim();
+        if (PREKLADY[t] && !(n.parentElement && n.parentElement.closest(ZPRAVY))) {
+          n.nodeValue = n.nodeValue.replace(t, PREKLADY[t]);
+        }
+      }
+      [].forEach.call(root.querySelectorAll('[title], [aria-label]'), function (el) {
+        ['title', 'aria-label'].forEach(function (a) {
+          var v = el.getAttribute(a);
+          if (v && PREKLADY[v]) el.setAttribute(a, PREKLADY[v]);
+        });
+      });
+    }
+
     function projdi(root) {
+      preloz(root);
       if (!root.getElementById('w4e-ikony')) {
         var styl = document.createElement('style');
         styl.id = 'w4e-ikony';
@@ -667,7 +743,7 @@
         // setTimeout, ne requestAnimationFrame – ten v kartě na pozadí stojí.
         setTimeout(function () { naplanovano = false; projdi(root); }, 30);
       }
-      new MutationObserver(naplanuj).observe(root, { childList: true, subtree: true, characterData: true });
+      new MutationObserver(naplanuj).observe(root, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['title', 'aria-label'] });
       projdi(root);
     }
 
