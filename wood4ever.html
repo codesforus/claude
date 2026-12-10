@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Testovací prostředí – WOOD 4 EVER × Chatbotique</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Figtree:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --blue:   #3873b6;
+      --blue-d: #1f5ba0;
+      --wood:   #c09569;
+      --wood-d: #9c7448;
+      --cream:  #efe1d3;
+      --paper:  #f8f2eb;
+      --ink:    #211f20;
+      --gray:   #6d6e70;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* 4 blue dots – the "4" from the wood::ever logo */
+    .dots4 { display: inline-grid; grid-template-columns: repeat(2, 1fr); gap: 3px; }
+    .dots4 i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: block; }
+
+    /* ---------- Top bar + header like the site ---------- */
+    .topbar { background: var(--ink); color: #d9d3cd; font-size: 13px; }
+    .topbar-in { max-width: 1200px; margin: 0 auto; padding: 8px 24px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .topbar a { color: inherit; text-decoration: none; }
+    .topbar .tel { margin-left: 18px; }
+
+    .head { max-width: 1200px; margin: 14px auto 0; padding: 0 16px; animation: drop .7s cubic-bezier(.2,.8,.2,1) both; }
+    .head-in {
+      background: #fff; border-radius: 4px; box-shadow: 0 6px 24px rgba(33, 31, 32, .08);
+      padding: 14px 22px; display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    }
+    .head .logo { width: 190px; height: auto; display: block; }
+    .head-note { font-size: 14px; color: var(--gray); }
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 12px 20px; border: 0; border-radius: 4px;
+      background: var(--blue); color: #fff;
+      font: 600 15px/1 'Figtree', sans-serif; cursor: pointer;
+      transition: background .2s, transform .2s;
+    }
+    .btn:hover { background: var(--blue-d); transform: translateY(-1px); }
+    .btn .dots4 i { width: 5px; height: 5px; }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      max-width: 1200px; margin: 0 auto;
+      padding: 64px 24px 40px;
+      display: grid; grid-template-columns: 1fr 1.05fr; gap: 40px; align-items: center;
+    }
+    .mark { color: var(--blue); margin-bottom: 18px; animation: pop .5s cubic-bezier(.3,1.6,.5,1) .3s both; }
+    .mark .dots4 { gap: 4px; }
+    .mark .dots4 i { width: 9px; height: 9px; }
+    .eyebrow { font-size: 14px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--wood-d); margin-bottom: 14px; animation: fadeUp .7s ease .35s both; }
+    h1 { font-weight: 800; font-size: clamp(44px, 6vw, 80px); line-height: 1.02; letter-spacing: -.01em; margin-bottom: 6px; }
+    h1 .line { display: block; overflow: hidden; padding-bottom: .04em; }
+    h1 .line > span { display: inline-block; animation: lineUp .85s cubic-bezier(.2,.8,.2,1) both; }
+    h1 .line:nth-child(1) > span { animation-delay: .45s; }
+    h1 .line:nth-child(2) > span { animation-delay: .6s; }
+    .script {
+      font-family: 'Alex Brush', cursive; font-size: clamp(40px, 4.6vw, 60px); line-height: 1.1;
+      color: var(--wood); margin-bottom: 22px;
+      clip-path: inset(0 100% 0 0); animation: write 1.6s ease-in-out 1s forwards;
+    }
+    .lead { font-size: 18px; line-height: 1.65; color: #4a4648; font-weight: 400; max-width: 540px; margin-bottom: 28px; animation: fadeUp .7s ease 1.2s both; }
+    .lead strong { color: var(--ink); font-weight: 700; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; animation: fadeUp .6s ease 1.4s both; }
+    .cta-row .btn { padding: 16px 26px; font-size: 17px; }
+    .cta-note { font-size: 14px; color: var(--gray); }
+    .cta-note b { color: var(--ink); }
+
+    /* ---------- Workshop illustration ---------- */
+    .art { position: relative; display: flex; justify-content: center; }
+    .art svg { width: 100%; max-width: 600px; height: auto; overflow: visible; }
+    .slice     { transform-origin: 420px 150px; animation: pop .8s cubic-bezier(.2,.9,.3,1.2) .4s both; }
+    .ring      { fill: none; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.1s ease-out both; }
+    .plank     { animation: rise .8s cubic-bezier(.2,.8,.2,1) .6s both; }
+    .grain     { fill: none; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.6s ease-out 1s forwards; }
+    .planer    { animation: plane 4.5s ease-in-out 2s infinite; }
+    .planer-in { animation: fadeIn .5s ease 1.6s both; }
+    .shaving   { opacity: 0; transform-box: fill-box; transform-origin: center; animation: curl 4.5s ease-out infinite; }
+    .tag-dots  { animation: pulse 2.4s ease-in-out 2.4s infinite; transform-box: fill-box; transform-origin: center; }
+    .sig       { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.8s ease-in-out 1.8s forwards; }
+
+    /* ---------- Values (their icons) ---------- */
+    .values { max-width: 1200px; margin: 0 auto; padding: 30px 24px 150px; }
+    .values-head { text-align: center; margin-bottom: 36px; }
+    .values-head .dots4 { color: var(--blue); gap: 4px; margin-bottom: 12px; }
+    .values-head .dots4 i { width: 8px; height: 8px; }
+    .values-head h2 { font-size: clamp(26px, 3vw, 36px); font-weight: 800; }
+    .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 34px 18px; }
+    .val { text-align: center; opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; }
+    .val.on { opacity: 1; transform: none; }
+    .val img { width: 52px; height: 52px; margin-bottom: 10px; transition: transform .3s; }
+    .val:hover img { transform: translateY(-4px) rotate(-4deg); }
+    .val span { display: block; font-size: 15.5px; font-weight: 500; color: #3a3637; }
+
+    /* ---------- Keyframes ---------- */
+    @keyframes drop   { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes lineUp { from { transform: translateY(105%); } to { transform: none; } }
+    @keyframes write  { to { clip-path: inset(0 -4% 0 0); } }
+    @keyframes pop    { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: none; } }
+    @keyframes rise   { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+    @keyframes draw   { to { stroke-dashoffset: 0; } }
+    @keyframes pulse  { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+    /* hand plane glides along the board and back */
+    @keyframes plane  { 0% { transform: translateX(0); } 45% { transform: translateX(250px); } 55% { transform: translateX(250px); } 100% { transform: translateX(0); } }
+    @keyframes curl {
+      0%   { opacity: 0; transform: translate(0, 0) rotate(0) scale(.4); }
+      8%   { opacity: 1; }
+      40%  { opacity: .9; transform: translate(-30px, -60px) rotate(-140deg) scale(1); }
+      55%, 100% { opacity: 0; transform: translate(-46px, -86px) rotate(-200deg) scale(.9); }
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 920px) {
+      .head-note { display: none; }
+      .hero { grid-template-columns: 1fr; gap: 10px; padding: 26px 20px 30px; }
+      .art { order: -1; }
+      .art svg { max-width: 420px; }
+      .lead { font-size: 17px; }
+      .grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .topbar-in { justify-content: center; }
+      .topbar .addr { display: none; }
+      .head .logo { width: 150px; }
+      .head .btn span:not(.dots4) { display: none; }
+      .head .btn { padding: 12px 14px; }
+      .cta-row .btn { width: 100%; justify-content: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .script { clip-path: none; }
+      .ring, .grain, .sig { stroke-dashoffset: 0; }
+      .val { opacity: 1; transform: none; }
+      .shaving { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="topbar-in">
+      <span class="addr">Nový Dvůr, Postřelmov, 789 69, Česká republika</span>
+      <span><a href="mailto:info@wood4ever.cz">info@wood4ever.cz</a><a class="tel" href="tel:+420773066110">+420 773 066 110</a></span>
+    </div>
+  </div>
+
+  <header class="head">
+    <div class="head-in">
+      <img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iMzAzLjE0MyIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDMwMy4xNDMgNDAiPgogIDxkZWZzPgogICAgPGNsaXBQYXRoIGlkPSJjbGlwLXBhdGgiPgogICAgICA8cmVjdCBpZD0iUmVjdGFuZ2xlXzM3OSIgZGF0YS1uYW1lPSJSZWN0YW5nbGUgMzc5IiB3aWR0aD0iMzAzLjE0MyIgaGVpZ2h0PSI0MCIgZmlsbD0iI2ZmZiIvPgogICAgPC9jbGlwUGF0aD4KICA8L2RlZnM+CiAgPGcgaWQ9IkxvZ28iIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMCkiPgogICAgPGcgaWQ9Ikdyb3VwXzEzNiIgZGF0YS1uYW1lPSJHcm91cCAxMzYiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMCkiIGNsaXAtcGF0aD0idXJsKCNjbGlwLXBhdGgpIj4KICAgICAgPHBhdGggaWQ9IlBhdGhfMTY4IiBkYXRhLW5hbWU9IlBhdGggMTY4IiBkPSJNMTE2LjE0MSwxMy40MTZhNS44NzIsNS44NzIsMCwwLDEsMTEuNzQzLDAsNS44NzEsNS44NzEsMCwwLDEtMTEuNzQzLDAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM5LjExNyAyLjU2KSIgZmlsbD0iIzZkNmU3MCIvPgogICAgICA8cGF0aCBpZD0iUGF0aF8xNjkiIGRhdGEtbmFtZT0iUGF0aCAxNjkiIGQ9Ik0xMzAuMTc2LDEzLjQxNmE1Ljg3Miw1Ljg3MiwwLDAsMSwxMS43NDQsMCw1Ljg3Miw1Ljg3MiwwLDAsMS0xMS43NDQsMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDMuODQ0IDIuNTYpIiBmaWxsPSIjNmQ2ZTcwIi8+CiAgICAgIDxwYXRoIGlkPSJQYXRoXzE3MCIgZGF0YS1uYW1lPSJQYXRoIDE3MCIgZD0iTTExNS45NDQsMjYuODQ3YTUuODcxLDUuODcxLDAsMCwxLDExLjc0MSwwLDUuODcxLDUuODcxLDAsMCwxLTExLjc0MSwwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzOS4wNTEgNy4wODUpIiBmaWxsPSIjNmQ2ZTcwIi8+CiAgICAgIDxwYXRoIGlkPSJQYXRoXzE3MSIgZGF0YS1uYW1lPSJQYXRoIDE3MSIgZD0iTTEyOS45NzgsMjYuODQ3YTUuODcyLDUuODcyLDAsMCwxLDExLjc0MywwLDUuODcxLDUuODcxLDAsMCwxLTExLjc0MywwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0My43NzggNy4wODUpIiBmaWxsPSIjNmQ2ZTcwIi8+CiAgICAgIDxwYXRoIGlkPSJQYXRoXzE3MiIgZGF0YS1uYW1lPSJQYXRoIDE3MiIgZD0iTTM5LjEwOCwyMi40NzRjMC04LjA2NSw1LjY1Mi0xNC45LDE1LjAxNS0xNC45LDkuNDIyLDAsMTUuMDc0LDYuODMxLDE1LjA3NCwxNC45LDAsOC4xMjUtNS42NTIsMTQuOTU4LTE1LjA3NCwxNC45NTgtOS4zNjMsMC0xNS4wMTUtNi44MzItMTUuMDE1LTE0Ljk1OG0yMi4zMTcsMGMwLTQuNDE1LTIuNjUtOC4yNDMtNy4zLTguMjQzcy03LjI0MywzLjgyNy03LjI0Myw4LjI0M2MwLDQuNDc2LDIuNTkyLDguMyw3LjI0Myw4LjNzNy4zLTMuODI3LDcuMy04LjMiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEzLjE3MiAyLjU1MikiIGZpbGw9IiM2ZDZlNzAiLz4KICAgICAgPHBhdGggaWQ9IlBhdGhfMTczIiBkYXRhLW5hbWU9IlBhdGggMTczIiBkPSJNNjQuMzkyLDIyLjQ3NGMwLTguMDY1LDUuNjUyLTE0LjksMTUuMDE0LTE0LjksOS40MjMsMCwxNS4wNzUsNi44MzEsMTUuMDc1LDE0LjksMCw4LjEyNS01LjY1MiwxNC45NTgtMTUuMDc1LDE0Ljk1OC05LjM2MiwwLTE1LjAxNC02LjgzMi0xNS4wMTQtMTQuOTU4bTIyLjMxNywwYzAtNC40MTUtMi42NS04LjI0My03LjMtOC4yNDNzLTcuMjQsMy44MjctNy4yNCw4LjI0M2MwLDQuNDc2LDIuNTkxLDguMyw3LjI0LDguM3M3LjMtMy44MjcsNy4zLTguMyIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjEuNjg4IDIuNTUyKSIgZmlsbD0iIzZkNmU3MCIvPgogICAgICA8cGF0aCBpZD0iUGF0aF8xNzQiIGRhdGEtbmFtZT0iUGF0aCAxNzQiIGQ9Ik0xMTkuNzcsMGgtNy41MzhWMTEuODkxQTE2LjAzLDE2LjAzLDAsMCwwLDEwNC43LDEwLjEzYy05LjM2MiwwLTE1LjAxNSw2LjgzMS0xNS4wMTUsMTQuOSwwLDguMTI1LDUuNjUzLDE0Ljk1OSwxNS4wMTUsMTQuOTU5LDkuNDIyLDAsMTUuMDc1LTYuODM0LDE1LjA3NS0xNC45NTksMC0uMDQ5LDAtLjEsMC0uMTRoMFpNMTA0LjcsMzMuMzI5Yy00LjY1MSwwLTcuMjQxLTMuODI3LTcuMjQxLTguMywwLTQuNDE1LDIuNTkxLTguMjQzLDcuMjQxLTguMjQzczcuMywzLjgyNyw3LjMsOC4yNDNjMCw0LjQ3Ni0yLjY1MSw4LjMtNy4zLDguMyIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzAuMjA1IDApIiBmaWxsPSIjNmQ2ZTcwIi8+CiAgICAgIDxwYXRoIGlkPSJQYXRoXzE3NSIgZGF0YS1uYW1lPSJQYXRoIDE3NSIgZD0iTTQ0LjMyNiw4LjMwOSwzNS43NTMsMjIuOTQ2LDI2LjY1Niw3LjVsLTkuMSwxNS40NDVMOC45ODYsOC4zMDlIMEwxNy41NTksMzcuNDczbDkuMS0xNi4xMzUsOS4xLDE2LjEzNUw1My4zMTMsOC4zMDlaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwIDIuNTI2KSIgZmlsbD0iIzZkNmU3MCIvPgogICAgICA8cGF0aCBpZD0iUGF0aF8xNzYiIGRhdGEtbmFtZT0iUGF0aCAxNzYiIGQ9Ik0xOTAuMDU5LDguMTA1bC04LjU3MiwxNC42MzctOC41Ny0xNC42MzdoLTguOTg1bDE3LjU1NSwyOS4xNjRMMTk5LjA0Niw4LjEwNVoiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDU1LjIxNCAyLjczKSIgZmlsbD0iIzZkNmU3MCIvPgogICAgICA8cGF0aCBpZD0iUGF0aF8xNzciIGRhdGEtbmFtZT0iUGF0aCAxNzciIGQ9Ik0xNzEuMjcyLDI0LjE2OUgxNzIuM2ExNi45MjcsMTYuOTI3LDAsMCwwLC4wODctMS43YzAtOC4wNjUtNS42NTItMTQuOS0xNS4wNzQtMTQuOS05LjM2MywwLTE1LjAxNSw2LjgzMS0xNS4wMTUsMTQuOSwwLDguMTI1LDUuNjUyLDE0Ljk1OCwxNS4wMTUsMTQuOTU4LDcuMDMsMCwxMS45Ni0zLjgsMTQuMDEtOS4xMTJIMTYyLjdhNi43NDQsNi43NDQsMCwwLDEtNS4zNzksMi40NTdjLTQuMDUxLDAtNi41MzgtMi45MDYtNy4xMTEtNi42MDhoMjEuMDY1Wm0tMTMuOTU1LTkuOTM4YTYuODM0LDYuODM0LDAsMCwxLDYuNDM4LDQuMTUzSDE1MC45MjJhNi43NjEsNi43NjEsMCwwLDEsNi40LTQuMTUzIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0Ny45MjkgMi41NTIpIiBmaWxsPSIjNmQ2ZTcwIi8+CiAgICAgIDxwYXRoIGlkPSJQYXRoXzE3OCIgZGF0YS1uYW1lPSJQYXRoIDE3OCIgZD0iTTIxOC41LDI0LjE2OWgxLjAzNWMuMDU1LS41NTkuMDg0LTEuMTIzLjA4NC0xLjcsMC04LjA2NS01LjY1MS0xNC45LTE1LjA3My0xNC45LTkuMzYzLDAtMTUuMDE1LDYuODMxLTE1LjAxNSwxNC45LDAsOC4xMjUsNS42NTIsMTQuOTU4LDE1LjAxNSwxNC45NTgsNy4wMywwLDExLjk2LTMuOCwxNC4wMS05LjExMmgtOC42MjlhNi43NTIsNi43NTIsMCwwLDEtNS4zODEsMi40NTdjLTQuMDUyLDAtNi41MzYtMi45MDYtNy4xMTMtNi42MDhIMjE4LjVabS0xMy45NTQtOS45MzhhNi44MzQsNi44MzQsMCwwLDEsNi40MzcsNC4xNTNIMTk4LjE1OGE2Ljc1Myw2Ljc1MywwLDAsMSw2LjM5My00LjE1MyIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjMuODM3IDIuNTUyKSIgZmlsbD0iIzZkNmU3MCIvPgogICAgICA8cGF0aCBpZD0iUGF0aF8xNzkiIGRhdGEtbmFtZT0iUGF0aCAxNzkiIGQ9Ik0yMzAuNzM1LDcuODYzYy0uMjM4LS4wMDgtLjQ3Ny0uMDE2LS43MTktLjAxNi05LjM2MywwLTE1LjAxNiw2LjgzMS0xNS4wMTYsMTQuOXYuMDMxaC0uMDJWMzYuNjIzaDcuNTMyVjIzLjQ2NmguMDE3YzAtNC40MTgsMi44MzQtOC4yNzUsNy40ODYtOC4yNzUuMjQ1LDAsLjQ4NC4wMTYuNzE5LjAzN1oiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcyLjQwOCAyLjY0MykiIGZpbGw9IiM2ZDZlNzAiLz4KICAgIDwvZz4KICA8L2c+Cjwvc3ZnPgo=" alt="WOOD 4 EVER s.r.o.">
+      <span class="head-note">Testovací prostředí chatbota · Chatbotique.eu</span>
+      <button type="button" class="btn js-open"><span class="dots4" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Zeptat se poradce</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="text">
+        <div class="mark" aria-hidden="true"><span class="dots4"><i></i><i></i><i></i><i></i></span></div>
+        <p class="eyebrow">Chatbotique.eu × WOOD 4 EVER</p>
+        <h1>
+          <span class="line"><span>Testovací</span></span>
+          <span class="line"><span>prostředí</span></span>
+        </h1>
+        <p class="script">S láskou ke dřevu</p>
+        <p class="lead">
+          Virtuální poradce truhlářství <strong>WOOD 4 EVER z Postřelmova</strong>. Poradí s nábytkem
+          z masivu na míru, interiéry, podlahami i pergolami a rovnou s vámi sepíše poptávku pro truhláře.
+        </p>
+        <div class="cta-row">
+          <button type="button" class="btn js-open"><span class="dots4" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Vyzkoušet poradce</button>
+          <span class="cta-note">Nábytek na míru <b>pro domovy, hotely i kavárny</b></span>
+        </div>
+      </div>
+
+      <div class="art" aria-hidden="true">
+        <svg viewBox="0 0 560 360" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="oak" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#d9b48a"/><stop offset=".55" stop-color="#c99f72"/><stop offset="1" stop-color="#a97f52"/>
+            </linearGradient>
+            <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#a77c50"/><stop offset="1" stop-color="#7f5b37"/>
+            </linearGradient>
+            <radialGradient id="sliceG" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#f0d6b4"/><stop offset=".85" stop-color="#d9b48a"/><stop offset="1" stop-color="#8a6238"/>
+            </radialGradient>
+            <clipPath id="boardTop"><rect x="40" y="226" width="480" height="40" rx="4"/></clipPath>
+          </defs>
+
+          <!-- Tree slice with growing rings -->
+          <g class="slice">
+            <circle cx="420" cy="150" r="96" fill="url(#sliceG)"/>
+            <circle cx="420" cy="150" r="96" fill="none" stroke="#7a5532" stroke-width="7"/>
+            <g stroke="#a97f52" stroke-width="1.6">
+              <circle class="ring" pathLength="1" cx="420" cy="150" r="12" style="animation-delay:.9s"/>
+              <circle class="ring" pathLength="1" cx="421" cy="151" r="22" style="animation-delay:1.05s"/>
+              <circle class="ring" pathLength="1" cx="419" cy="150" r="33" style="animation-delay:1.2s"/>
+              <circle class="ring" pathLength="1" cx="421" cy="149" r="44" style="animation-delay:1.35s"/>
+              <circle class="ring" pathLength="1" cx="420" cy="151" r="55" style="animation-delay:1.5s"/>
+              <circle class="ring" pathLength="1" cx="419" cy="150" r="66" style="animation-delay:1.65s"/>
+              <circle class="ring" pathLength="1" cx="420" cy="150" r="77" style="animation-delay:1.8s"/>
+              <circle class="ring" pathLength="1" cx="420" cy="150" r="87" style="animation-delay:1.95s"/>
+            </g>
+            <path d="M420 150 L 470 100" stroke="#8a6238" stroke-width="2" opacity=".5"/>
+            <!-- the "4" dots of the logo -->
+            <g class="tag-dots" fill="#3873b6">
+              <circle cx="410" cy="140" r="5"/><circle cx="430" cy="140" r="5"/><circle cx="410" cy="160" r="5"/><circle cx="430" cy="160" r="5"/>
+            </g>
+          </g>
+
+          <!-- Solid wood board -->
+          <g class="plank">
+            <rect x="40" y="226" width="480" height="40" rx="4" fill="url(#oak)"/>
+            <rect x="40" y="262" width="480" height="18" rx="3" fill="url(#edge)"/>
+            <g clip-path="url(#boardTop)" stroke="#a3784b" stroke-width="1.4" opacity=".75">
+              <path class="grain" pathLength="1" d="M40 236 C 140 230, 220 242, 320 234 S 470 230, 520 238"/>
+              <path class="grain" pathLength="1" d="M40 246 C 120 252, 200 240, 300 248 S 450 252, 520 244" style="animation-delay:1.15s"/>
+              <path class="grain" pathLength="1" d="M40 256 C 150 250, 260 260, 360 254 S 480 258, 520 252" style="animation-delay:1.3s"/>
+              <ellipse cx="330" cy="246" rx="16" ry="5" fill="none"/>
+            </g>
+            <rect x="70" y="280" width="16" height="60" fill="#7f5b37"/>
+            <rect x="474" y="280" width="16" height="60" fill="#7f5b37"/>
+          </g>
+
+          <!-- Hand plane with flying shavings -->
+          <g class="planer-in">
+            <g class="planer">
+              <g transform="translate(70 188)">
+                <path d="M0 38 L 6 18 Q 8 12 16 12 L 96 12 Q 104 12 106 18 L 112 38 Z" fill="#3a2a1d"/>
+                <rect x="-2" y="34" width="116" height="6" rx="2" fill="#2a1e14"/>
+                <path d="M74 12 C 74 -4, 92 -8, 98 4 L 100 12 Z" fill="#c09569"/>
+                <circle cx="22" cy="8" r="9" fill="#c09569"/>
+                <rect x="48" y="4" width="8" height="12" rx="1" fill="#b9c0c6"/>
+                <!-- shavings curl out of the mouth of the plane -->
+                <path class="shaving" d="M52 2 c -10 -2, -14 -12, -6 -16 c 8 -4, 14 6, 6 9 c -4 1, -6 -3, -3 -4" fill="none" stroke="#e2c49c" stroke-width="3" stroke-linecap="round" style="animation-delay:2.3s"/>
+                <path class="shaving" d="M50 2 c -12 -4, -12 -16, -3 -18 c 9 -2, 12 8, 4 10" fill="none" stroke="#d6b083" stroke-width="2.6" stroke-linecap="round" style="animation-delay:2.9s"/>
+                <path class="shaving" d="M54 2 c -9 0, -15 -10, -8 -15 c 7 -5, 15 4, 8 8" fill="none" stroke="#ecd3b0" stroke-width="2.4" stroke-linecap="round" style="animation-delay:3.5s"/>
+              </g>
+            </g>
+          </g>
+
+          <!-- handwritten signature line -->
+          <path class="sig" pathLength="1" d="M100 330 C 130 312, 150 344, 176 326 S 216 312, 240 330 S 280 340, 310 322 S 350 318, 370 330" fill="none" stroke="#c09569" stroke-width="2.2" stroke-linecap="round"/>
+          <text x="548" y="362" text-anchor="end" font-family="Alex Brush, cursive" font-size="30" fill="#9c7448">dřevo navždy</text>
+        </svg>
+      </div>
+    </section>
+
+    <section class="values">
+      <div class="values-head">
+        <span class="dots4" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <h2>Proč WOOD 4 EVER</h2>
+      </div>
+      <div class="grid">
+        <div class="val"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MC4wMTYiIHZpZXdCb3g9IjAgMCA2MCA2MC4wMTYiPgogIDxwYXRoIGlkPSJxdWFsaXR5IiBkPSJNNTguNTU2LDQ1LjI0N2wtOC42NDctOC4zNzJhNy44OTMsNy44OTMsMCwwLDAtLjE1NS0xLjYyNywzLjMyNiwzLjMyNiwwLDAsMSwxLjUtMy40OTIsOC4wNTQsOC4wNTQsMCwwLDAsMy42NzItNi43NSw3Ljg1MSw3Ljg1MSwwLDAsMC0uOTY1LTMuODMsOC4xMTIsOC4xMTIsMCwwLDAtMi43MS0yLjkzLDMuMzI4LDMuMzI4LDAsMCwxLTEuNS0zLjQ5LDguMDY2LDguMDY2LDAsMCwwLS4xMzUtNC4wNzUsNy44ODQsNy44ODQsMCwwLDAtNS4zNjctNS4zNjUsOC4xMjgsOC4xMjgsMCwwLDAtNC4wNy0uMTM3LDMuMzIyLDMuMzIyLDAsMCwxLTMuNDktMS41QTguMTYyLDguMTYyLDAsMCwwLDMzLjc2Mi45NzJhNy44OTEsNy44OTEsMCwwLDAtNy41OTIsMCw4LjEyOCw4LjEyOCwwLDAsMC0yLjkyNywyLjcxLDMuMzE4LDMuMzE4LDAsMCwxLTMuNDksMS41LDguMTMsOC4xMywwLDAsMC00LjA3LjEzNyw3Ljg4Myw3Ljg4MywwLDAsMC01LjM2Nyw1LjM2Nyw4LjExMSw4LjExMSwwLDAsMC0uMTM3LDQuMDcyLDMuMzIyLDMuMzIyLDAsMCwxLTEuNSwzLjQ5LDguMDQ3LDguMDQ3LDAsMCwwLDAsMTMuNTA5LDMuMzIyLDMuMzIyLDAsMCwxLDEuNSwzLjQ5LDcuOTc2LDcuOTc2LDAsMCwwLS4xNiwxLjY4N0wxLjQzNiw0NS4yNDdBNC42NzksNC42NzksMCwwLDAsNC4yLDUzLjI2OWwyLjgzNS4yOTIuMzM1LDIuNDE1YTQuNjc3LDQuNjc3LDAsMCwwLDcuOSwyLjdsMTAuMzYtMTAuMDRhNy41OCw3LjU4LDAsMCwwLDguNzA3LS4wMjVsMTAuMzgsMTAuMDZhNC42NzUsNC42NzUsMCwwLDAsNy45LTIuN2wuMzM1LTIuNDE1LDIuODM1LS4yOTJhNC42NzksNC42NzksMCwwLDAsMi43NjctOC4wMjJaTTEzLjUyMyw1Ni44ODlhMi4xODEsMi4xODEsMCwwLDEtMy42ODItMS4yNmwtLjQ3LTMuMzg1YTEuMjUzLDEuMjUzLDAsMCwwLTEuMTEtMS4wNzJsLTMuODEtLjM5MmEyLjE3OCwyLjE3OCwwLDAsMS0xLjI4NS0zLjczN2w3LjM5Mi03LjE1N2E3Ljg0Niw3Ljg0NiwwLDAsMCw1LjEyMiw0LjgsOC4wNzUsOC4wNzUsMCwwLDAsNC4wNy4xMzcsMy4zMywzLjMzLDAsMCwxLDMuNDksMS41LDcuNjEzLDcuNjEzLDAsMCwwLC41MzIuNjM1Wk0zMi41NDcsNDYuODQyYTUuNDI4LDUuNDI4LDAsMCwxLTUuMTY3LDAsNS42LDUuNiwwLDAsMS0yLjA0LTEuODc3LDUuODg1LDUuODg1LDAsMCwwLTQuOTE3LTIuNzJjLTEuMzY3LjA3Mi0yLjY2Mi41MjctNC4wNTcuMDM1YTUuNDM1LDUuNDM1LDAsMCwxLTMuNjUyLTMuNjUsNS42NTIsNS42NTIsMCwwLDEtLjEtMi44Myw1LjgzNCw1LjgzNCwwLDAsMC0yLjU4Mi02LjE0NSw1LjU0Nyw1LjU0NywwLDAsMSwwLTkuMzFBNS44MjYsNS44MjYsMCwwLDAsMTIuNjEsMTQuMmE1LjY1Miw1LjY1MiwwLDAsMSwuMS0yLjgzLDUuNDM5LDUuNDM5LDAsMCwxLDMuNjUyLTMuNjUyLDUuNyw1LjcsMCwwLDEsMi44MjctLjEsNS44MjMsNS44MjMsMCwwLDAsNi4xNDUtMi41ODIsNS42MTMsNS42MTMsMCwwLDEsMi4wMzctMS44NzcsNS40MzUsNS40MzUsMCwwLDEsNS4xNjcsMCw1LjY2NCw1LjY2NCwwLDAsMSwyLjA0LDEuODc3LDUuODM2LDUuODM2LDAsMCwwLDYuMTQ1LDIuNTgyLDUuNjQxLDUuNjQxLDAsMCwxLDIuODI3LjEsNS40MzksNS40MzksMCwwLDEsMy42NTUsMy42NSw1LjYyMyw1LjYyMywwLDAsMSwuMSwyLjgzLDUuODM4LDUuODM4LDAsMCwwLDIuNTgyLDYuMTQ1LDUuNTQ3LDUuNTQ3LDAsMCwxLDAsOS4zMUE1LjgyOSw1LjgyOSwwLDAsMCw0Ny4zMDksMzUuOGE1LjYxMyw1LjYxMywwLDAsMS0uMSwyLjgyNyw1LjQzNyw1LjQzNywwLDAsMS0zLjY1NSwzLjY1Miw1LjY3LDUuNjcsMCwwLDEtMi44MjcuMSw1Ljg0LDUuODQsMCwwLDAtNi4xNDUsMi41ODIsNS42NDEsNS42NDEsMCwwLDEtMi4wNCwxLjg3N1ptMjQuODE5LDIuNDhhMi4xMzEsMi4xMzEsMCwwLDEtMS44MzUsMS40NTdsLTMuODEuMzkyYTEuMjUzLDEuMjUzLDAsMCwwLTEuMTEsMS4wNzJsLS40NywzLjM4NWEyLjE3OSwyLjE3OSwwLDAsMS0zLjY4NSwxLjI1NWwtMTAuMjc3LTkuOTZhNy4zLDcuMywwLDAsMCwuNTA3LS42LDMuMzM3LDMuMzM3LDAsMCwxLDMuNDktMS41LDguMSw4LjEsMCwwLDAsNC4wNy0uMTM3LDcuODUyLDcuODUyLDAsMCwwLDUuMTQtNC44MzdsNy40MzIsNy4yYTIuMTI3LDIuMTI3LDAsMCwxLC41NDcsMi4yNzdabS0xNi4zMDktMjAuMiwxLjM3Ny02LjIzMmE0LjIzNyw0LjIzNywwLDAsMC0uNDg3LTMuNjI1QzQxLjEsMTguMDk0LDM5LjYsMTcuNSwzNy41LDE3LjVIMzIuNDc3bDEuMjEtMy43MjVhMy4xMTMsMy4xMTMsMCwwLDAtNC4zMy0zLjQ3Miw0LjE1OCw0LjE1OCwwLDAsMC0xLjYwNywxLjM4N0wyMy4wMzIsMTcuNUgyMi41YTUsNSwwLDAsMC01LDVWMzBhNSw1LDAsMCwwLDUsNUgzMy43MzlhNy40NTcsNy40NTcsMCwwLDAsNy4zMjItNS44NzJaTTIwLDMwVjIyLjVBMi41LDIuNSwwLDAsMSwyMi41LDIwVjMyLjVBMi41LDIuNSwwLDAsMSwyMCwzMFptMTMuNzM3LDIuNUgyNVYxOS4wNDFzNS4wNS02LjM0Miw1LjA2Ny02LjM2YS42NTkuNjU5LDAsMCwxLDEuMTM1LjY1MmwtMS42MzIsNS4wM0ExLjI1LDEuMjUsMCwwLDAsMzAuNzU3LDIwSDM3LjVhMy4wNDgsMy4wNDgsMCwwLDEsMi40MTIuNzI1LDEuOSwxLjksMCwwLDEsLjExNywxLjVsLTEuNDEyLDYuMzU1YTQuOTcsNC45NywwLDAsMS00Ljg4LDMuOTE1WiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMC4wMDEgMC4wMDEpIiBmaWxsPSIjYzA5NTY5Ii8+Cjwvc3ZnPgo=" alt=""><span>Kvalita</span></div>
+        <div class="val"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgdmlld0JveD0iMCAwIDYwIDYwIj4KICA8cGF0aCBpZD0idXNlcnMiIGQ9Ik0xOC43NSwzMi41QTExLjI1LDExLjI1LDAsMSwwLDcuNSwyMS4yNSwxMS4yNjQsMTEuMjY0LDAsMCwwLDE4Ljc1LDMyLjVabTAtMjBBOC43NSw4Ljc1LDAsMSwxLDEwLDIxLjI1LDguNzYsOC43NiwwLDAsMSwxOC43NSwxMi41Wk0zNy41LDU2LjI1djIuNWExLjI1LDEuMjUsMCwwLDEtMi41LDB2LTIuNWExNi4yNSwxNi4yNSwwLDAsMC0zMi41LDB2Mi41YTEuMjUsMS4yNSwwLDAsMS0yLjUsMHYtMi41YTE4Ljc1LDE4Ljc1LDAsMCwxLDM3LjUsMFpNNjAsNDQuNjU3VjQ2LjI1YTEuMjUsMS4yNSwwLDEsMS0yLjUsMFY0NC42NTdBMTQuNjc0LDE0LjY3NCwwLDAsMCw0Mi44NDIsMzBhMTQuNDEsMTQuNDEsMCwwLDAtOC4zNzcsMi4yNzUsMS4yNSwxLjI1LDAsMSwxLTEuNDMtMi4wNUExNi44LDE2LjgsMCwwLDEsNDIuODQyLDI3LjUsMTcuMTc4LDE3LjE3OCwwLDAsMSw2MCw0NC42NTdaTTQzLjc1LDIyLjVBMTEuMjUsMTEuMjUsMCwxLDAsMzIuNSwxMS4yNSwxMS4yNjQsMTEuMjY0LDAsMCwwLDQzLjc1LDIyLjVabTAtMjBBOC43NSw4Ljc1LDAsMSwxLDM1LDExLjI1LDguNzYsOC43NiwwLDAsMSw0My43NSwyLjVaIiBmaWxsPSIjYzA5NTY5Ii8+Cjwvc3ZnPgo=" alt=""><span>Osobní přístup</span></div>
+        <div class="val"><img src="data:image/svg+xml;base64,PHN2ZyBpZD0iYmx1ZXByaW50XzNfIiBkYXRhLW5hbWU9ImJsdWVwcmludCAoMykiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiB2aWV3Qm94PSIwIDAgNjAgNjAiPgogIDxwYXRoIGlkPSJQYXRoXzE4MiIgZGF0YS1uYW1lPSJQYXRoIDE4MiIgZD0iTTQ4Ljc1LDEwSDE1VjYuMjVBNi4yNTcsNi4yNTcsMCwwLDAsOC43NSwwSDcuNUE3LjUwOSw3LjUwOSwwLDAsMCwwLDcuNVY1Mi42OTJDMCw1Ni45MjIsMy4zMTgsNjAsNy44NTcsNjBINDguNzVBMTEuMjY0LDExLjI2NCwwLDAsMCw2MCw0OC43NVYyMS4yNUExMS4yNjQsMTEuMjY0LDAsMCwwLDQ4Ljc1LDEwWk0yLjUsNy41YTUuMDA1LDUuMDA1LDAsMCwxLDUtNUg4Ljc1QTMuNzU1LDMuNzU1LDAsMCwxLDEyLjUsNi4yNXYzNUEzLjc1NSwzLjc1NSwwLDAsMSw4Ljc1LDQ1SDcuNWE3LjUxMyw3LjUxMywwLDAsMC01LDEuOTFabTU1LDQxLjI1YTguNzUsOC43NSwwLDAsMS04Ljc1LDguNzVINy41YTUsNSwwLDAsMSwwLTEwSDguNzVBNi4yNDksNi4yNDksMCwwLDAsMTUsNDEuMjVWMTIuNUg0OC43NWE4Ljc1LDguNzUsMCwwLDEsOC43NSw4Ljc1WiIgZmlsbD0iI2MwOTU2OSIvPgogIDxwYXRoIGlkPSJQYXRoXzE4MyIgZGF0YS1uYW1lPSJQYXRoIDE4MyIgZD0iTTQwLjUsMTAuNzV2MjcuNUEzLjc1NSwzLjc1NSwwLDAsMSwzNi43NSw0MmgtMjVBMy43NTUsMy43NTUsMCwwLDEsOCwzOC4yNVYxMC43NUEzLjc1NSwzLjc1NSwwLDAsMSwxMS43NSw3aDIuNWExLjI1LDEuMjUsMCwwLDEsMCwyLjVoLTIuNWExLjI1MiwxLjI1MiwwLDAsMC0xLjI1LDEuMjVWMTdoMy43NWExLjI1LDEuMjUsMCwwLDEsMCwyLjVIMTAuNVYzOC4yNWExLjI1MiwxLjI1MiwwLDAsMCwxLjI1LDEuMjVIMjNWMjdIMTkuMjVhMS4yNSwxLjI1LDAsMCwxLDAtMi41aDEwYTEuMjUsMS4yNSwwLDAsMSwwLDIuNUgyNS41VjM5LjVIMzYuNzVBMS4yNTIsMS4yNTIsMCwwLDAsMzgsMzguMjVWMTAuNzVBMS4yNTIsMS4yNTIsMCwwLDAsMzYuNzUsOS41aC0xMGExLjI1MiwxLjI1MiwwLDAsMC0xLjI1LDEuMjV2NWExLjI1LDEuMjUsMCwwLDEtMi41LDB2LTVBMy43NTUsMy43NTUsMCwwLDEsMjYuNzUsN2gxMEEzLjc1NSwzLjc1NSwwLDAsMSw0MC41LDEwLjc1WiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTIgMTAuNSkiIGZpbGw9IiNjMDk1NjkiLz4KPC9zdmc+Cg==" alt=""><span>Zakázková výroba</span></div>
+        <div class="val"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MCIgaGVpZ2h0PSI1MCIgdmlld0JveD0iMCAwIDYwIDUwIj4KICA8cGF0aCBpZD0idGFibGUtcGl2b3QiIGQ9Ik00OC43NSwySDExLjI1QTExLjI2NCwxMS4yNjQsMCwwLDAsMCwxMy4yNXYyNy41QTExLjI2NCwxMS4yNjQsMCwwLDAsMTEuMjUsNTJoMTVhMS4yNSwxLjI1LDAsMSwwLDAtMi41SDE1VjE3SDU3LjVWNDAuNzVhOC43Niw4Ljc2LDAsMCwxLTguNzUsOC43NWgtNy41YTEuMjUsMS4yNSwwLDAsMCwwLDIuNWg3LjVBMTEuMjY0LDExLjI2NCwwLDAsMCw2MCw0MC43NVYxMy4yNUExMS4yNjQsMTEuMjY0LDAsMCwwLDQ4Ljc1LDJaTTExLjI1LDQuNUgxMi41djEwSDIuNVYxMy4yNUE4Ljc2LDguNzYsMCwwLDEsMTEuMjUsNC41Wm0xLjI1LDQ1SDExLjI1QTguNzYsOC43NiwwLDAsMSwyLjUsNDAuNzVWMTdoMTBabTIuNS0zNVY0LjVINDguNzVhOC43Niw4Ljc2LDAsMCwxLDguNzUsOC43NVYxNC41Wk0zNC4zMyw0Ni4xMTVhMS4yNTEsMS4yNTEsMCwwLDEtMS43NywxLjc2OGwtMy42LTMuNmE1LDUsMCwwLDEsMC03LjA3bDMuNi0zLjZhMS4yNSwxLjI1LDAsMCwxLDEuNzY4LDEuNzY3bC0zLjYsMy42YTIuNTI3LDIuNTI3LDAsMCwwLS40LjUxOEg0MS4yNDhBMy43NTUsMy43NTUsMCwwLDAsNDUsMzUuNzV2LTEwLjlhMi4zNTIsMi4zNTIsMCwwLDAtLjUxOC4zODdsLTMuNiwzLjZhMS4yNSwxLjI1LDAsMSwxLTEuNzY3LTEuNzY3bDMuNi0zLjZhNSw1LDAsMCwxLDcuMDcsMGwzLjYsMy42YTEuMjUxLDEuMjUxLDAsMCwxLTEuNzcsMS43NjdsLTMuNi0zLjZhMi4yNzcsMi4yNzcsMCwwLDAtLjUxOC0uMzg3djEwLjlBNi4yNTcsNi4yNTcsMCwwLDEsNDEuMjQ1LDQySDMwLjMzYTIuNTI3LDIuNTI3LDAsMCwwLC40LjUxOGwzLjYsMy42WiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAtMikiIGZpbGw9IiNjMDk1NjkiLz4KPC9zdmc+Cg==" alt=""><span>Originalita</span></div>
+        <div class="val"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgdmlld0JveD0iMCAwIDYwIDYwIj4KICA8cGF0aCBpZD0iY2FsZW5kYXItY2hlY2tfNV8iIGRhdGEtbmFtZT0iY2FsZW5kYXItY2hlY2sgKDUpIiBkPSJNNDguNzUsNUg0NVYxLjI1YTEuMjUsMS4yNSwwLDAsMC0yLjUsMFY1aC0yNVYxLjI1YTEuMjUsMS4yNSwwLDEsMC0yLjUsMFY1SDExLjI1QTExLjI2NCwxMS4yNjQsMCwwLDAsMCwxNi4yNXYzMi41QTExLjI2NCwxMS4yNjQsMCwwLDAsMTEuMjUsNjBoMzcuNUExMS4yNjQsMTEuMjY0LDAsMCwwLDYwLDQ4Ljc1VjE2LjI1QTExLjI2NCwxMS4yNjQsMCwwLDAsNDguNzUsNVpNMTEuMjUsNy41aDM3LjVhOC43Niw4Ljc2LDAsMCwxLDguNzUsOC43NVYyMEgyLjVWMTYuMjVBOC43Niw4Ljc2LDAsMCwxLDExLjI1LDcuNVptMzcuNSw1MEgxMS4yNUE4Ljc2LDguNzYsMCwwLDEsMi41LDQ4Ljc1VjIyLjVoNTVWNDguNzVBOC43Niw4Ljc2LDAsMCwxLDQ4Ljc1LDU3LjVaTTQ3LjEyLDMwLjM1MmExLjI1MSwxLjI1MSwwLDAsMS0uMDI1LDEuNzY3TDMwLjYsNDguMThhNi4yNTYsNi4yNTYsMCwwLDEtOC44My0uMDEzbC04LjktOC41QTEuMjUsMS4yNSwwLDEsMSwxNC42LDM3Ljg1N0wyMy41Miw0Ni4zOGEzLjgyOSwzLjgyOSwwLDAsMCw1LjMyNS4wMmwxNi41LTE2LjA3M2ExLjI1MSwxLjI1MSwwLDAsMSwxLjc2OC4wMjVaIiBmaWxsPSIjYzA5NTY5Ii8+Cjwvc3ZnPgo=" alt=""><span>Nábytek na generace</span></div>
+        <div class="val"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1NSIgaGVpZ2h0PSI2MCIgdmlld0JveD0iMCAwIDU1IDYwIj4KICA8cGF0aCBpZD0iY2hhaXItb2ZmaWNlIiBkPSJNNDcuMjUsMjBINDZWMTEuMjVBMTEuMjY0LDExLjI2NCwwLDAsMCwzNC43NSwwSDIyLjI1QTExLjI2NCwxMS4yNjQsMCwwLDAsMTEsMTEuMjVWMjBIOS43NUE4Ljc2LDguNzYsMCwwLDAsMSwyOC43NXYxMi41QTYuMjU3LDYuMjU3LDAsMCwwLDcuMjUsNDcuNWgyMHYxMEgxNC43NWExLjI1LDEuMjUsMCwwLDAsMCwyLjVoMjcuNWExLjI1LDEuMjUsMCwwLDAsMC0yLjVIMjkuNzV2LTEwaDIwQTYuMjU3LDYuMjU3LDAsMCwwLDU2LDQxLjI1VjI4Ljc1QTguNzYsOC43NiwwLDAsMCw0Ny4yNSwyMFptMCwyLjVhNi4yNTcsNi4yNTcsMCwwLDEsNi4yNSw2LjI1djcuNUE2LjIxMSw2LjIxMSwwLDAsMCw0OS43NSwzNUg0NlYyMi41aDEuMjVaTTEzLjUsMTEuMjVBOC43Niw4Ljc2LDAsMCwxLDIyLjI1LDIuNWgxMi41YTguNzYsOC43NiwwLDAsMSw4Ljc1LDguNzVWMzVoLTMwWk05Ljc1LDIyLjVIMTFWMzVINy4yNUE2LjIyOCw2LjIyOCwwLDAsMCwzLjUsMzYuMjUzdi03LjVBNi4yNTcsNi4yNTcsMCwwLDEsOS43NSwyMi41Wm00MCwyMi41SDcuMjVhMy43NSwzLjc1LDAsMCwxLDAtNy41aDQyLjVhMy43NSwzLjc1LDAsMCwxLDAsNy41WiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTEpIiBmaWxsPSIjYzA5NTY5Ii8+Cjwvc3ZnPgo=" alt=""><span>30+ let v oboru</span></div>
+        <div class="val"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MCIgaGVpZ2h0PSI2MCIgdmlld0JveD0iMCAwIDUwIDYwIj4KICA8cGF0aCBpZD0iZmlsZS11c2VyIiBkPSJNMjcsMjVhNy41LDcuNSwwLDEsMCw3LjUsNy41QTcuNTA5LDcuNTA5LDAsMCwwLDI3LDI1Wm0wLDEyLjVhNSw1LDAsMSwxLDUtNUE1LjAwNSw1LjAwNSwwLDAsMSwyNywzNy41Wk00Ny4yNCwxMy40NzIsMzguNTMsNC43NkExNi4xNTIsMTYuMTUyLDAsMCwwLDI3LjAzOCwwSDEzLjI1QTExLjI2NCwxMS4yNjQsMCwwLDAsMiwxMS4yNXYzNy41QTExLjI2NCwxMS4yNjQsMCwwLDAsMTMuMjUsNjBoMjcuNUExMS4yNjQsMTEuMjY0LDAsMCwwLDUyLDQ4Ljc1VjI0Ljk2MmExNi4xNDQsMTYuMTQ0LDAsMCwwLTQuNzYtMTEuNDlaTTQ1LjQ3MiwxNS4yNEExMy42NzgsMTMuNjc4LDAsMCwxLDQ4LjU1MywyMEgzNS43NUEzLjc1NSwzLjc1NSwwLDAsMSwzMiwxNi4yNVYzLjQ1YTEzLjczLDEzLjczLDAsMCwxLDQuNzYsMy4wNzhsOC43MSw4LjcxMlpNMTcsNTcuNWExMCwxMCwwLDAsMSwyMCwwWm0zMi41LTguNzVhOC43Niw4Ljc2LDAsMCwxLTguNzUsOC43NUgzOS41YTEyLjUsMTIuNSwwLDAsMC0yNSwwSDEzLjI1QTguNzYsOC43NiwwLDAsMSw0LjUsNDguNzVWMTEuMjVBOC43Niw4Ljc2LDAsMCwxLDEzLjI1LDIuNUgyNy4wMzdhMTMuODY0LDEzLjg2NCwwLDAsMSwyLjQ2Mi4yNFYxNi4yNWE2LjI1Nyw2LjI1NywwLDAsMCw2LjI1LDYuMjVINDkuMjZhMTMuOTEsMTMuOTEsMCwwLDEsLjI0LDIuNDYyWiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTIpIiBmaWxsPSIjYzA5NTY5Ii8+Cjwvc3ZnPgo=" alt=""><span>Individualita</span></div>
+        <div class="val"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MC4wNzIiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA1MC4wNzIgNjAiPgogIDxwYXRoIGlkPSJmaXJlLWZsYW1lLWN1cnZlZCIgZD0iTTQxLjksMTMuOUE3Ni44NDgsNzYuODQ4LDAsMCwxLDMzLjc0MSwxLjkyLDMuMjUxLDMuMjUxLDAsMCwwLDMxLjA3OS4wMzVhMy45MywzLjkzLDAsMCwwLTMuNDE1LDEuODQzLDE4Ljg3OCwxOC44NzgsMCwwLDAtMy4xMzIsMTAuNiwyMy44OTMsMjMuODkzLDAsMCwwLDMuMDUyLDExLjcwOWMxLjI1MiwyLjU0MSwyLjI0MSw0LjU0NywxLjk2LDcuNTY4YTYuNjA1LDYuNjA1LDAsMCwxLTYuNzU1LDUuNzU4Yy03LjE1LS4wOC03Ljk0Ni02Ljk0LTguMjc0LTE2LjIzNmEzLjg2NCwzLjg2NCwwLDAsMC0yLjkyNy0zLjY1MywzLjg4NywzLjg4NywwLDAsMC00LjM5NCwxLjczQzQuNjg0LDIzLjM4MSwyLDI5LjY3MiwyLDM1LjIzYTI1LjAzNiwyNS4wMzYsMCwwLDAsNTAuMDY5LjAyM0M1Mi4yMSwyNy4xNTYsNDcuMiwyMC43MTUsNDEuOSwxMy45Wm03LjY2NCwyMS4zMzNhMjIuNTMyLDIyLjUzMiwwLDAsMS00NS4wNjIsMGMwLTUuMDM1LDIuNi0xMC45OTEsNC44MTctMTQuNTU4YTEuMzk0LDEuMzk0LDAsMCwxLDEuMjE3LS42ODYsMS42NTYsMS42NTYsMCwwLDEsLjQwOC4wNTMsMS4zODksMS4zODksMCwwLDEsMS4wNjksMS4zMjJjLjI3LDcuNzA2Ljc2NCwxOC41MzcsMTAuODU2LDE4LjY1MmE5LjEsOS4xLDAsMCwwLDkuMTY4LTguMDMyYy4zNDUtMy43MjUtLjg5NC02LjI0MS0yLjIwOC04LjkwOGEyMS40NDksMjEuNDQ5LDAsMCwxLTIuNzk0LTEwLjYsMTYuMzEzLDE2LjMxMywwLDAsMSwyLjY4MS05LjE2MywxLjU2MSwxLjU2MSwwLDAsMSwxLjE4OS0uNzgxYy4yMzMuMDE4LjQzOC4xOTMuNjA2LjUyM2E3OC41Myw3OC41MywwLDAsMCw4LjQxNywxMi4zODNDNDQuOTUyLDIxLjksNDkuNjkzLDI4LDQ5LjU3MSwzNS4yMzNaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMiAtMC4wMjgpIiBmaWxsPSIjYzA5NTY5Ii8+Cjwvc3ZnPgo=" alt=""><span>Vášeň</span></div>
+        <div class="val"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MC4wMzIiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MC4wMzIgNjAiPgogIDxwYXRoIGlkPSJwZW5jaWwtcGFpbnRicnVzaF8xXyIgZGF0YS1uYW1lPSJwZW5jaWwtcGFpbnRicnVzaCAoMSkiIGQ9Ik00My43NzIsMzcuNWMtNy4zMDksMC0xMS4yNTMsNS45MjctMTEuMjUzLDExLjUsMCw2LjIsNi4xOTIsMTEsMTEuNTE2LDExSDU5Ljc0M2wtLjUyLTIuMDY4QzU3LjQzNSw1MC44LDU0LjEwOSwzNy41LDQzLjc2OSwzNy41Wm0uMjYzLDIwLjAwNWMtNC4wNTksMC05LjAxNS0zLjkyNC05LjAxNS04LjUsMC00LjQ3NCwzLjAwNi05LDguNzUyLTksNy45NiwwLDExLjA4MywxMC44NTgsMTIuNzY2LDE3LjVaTTYwLjAyNiw4LjA5NWE4LjAzMyw4LjAzMywwLDAsMC0yLjM3MS01LjczMmwtLjg4NS44ODUuODgtLjg4OGE4LjMxLDguMzEsMCwwLDAtMTEuNDYzLDBMLjAxLDQ4LjU0MVY2MC4wMDZIMTEuNDc1bDQ2LjE4LTQ2LjE3N0E4LjA1Miw4LjA1MiwwLDAsMCw2MC4wMjYsOC4xWk0xMC40NCw1Ny41MDZIMi41MXYtNy45M0wzOC41LDEzLjU5MWw3LjkzLDcuOTNMMTAuNDQsNTcuNTA2Wk01NS44ODcsMTIuMDYxbC03LjY5NSw3LjY5NS03LjkzLTcuOTMsNy42OTUtNy42OTVhNS43NDksNS43NDksMCwwLDEsNy45MjcsMGgwYTUuNjE4LDUuNjE4LDAsMCwxLDAsNy45M1pNMiwxMy40NTFBOC4xMDcsOC4xMDcsMCwxLDEsMTQuMjI2LDIuOEwyNS4zNzIsMTYuMSwyMy42LDE3Ljg4LDEyLjMyMSw0LjQyMmE1LjYwNiw1LjYwNiwwLDAsMC04LjQ2LDcuMzU5TDE2LjMxMiwyNS4xNjdsLTEuNzY4LDEuNzY4WiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMC4wMDcgLTAuMDA2KSIgZmlsbD0iI2MwOTU2OSIvPgo8L3N2Zz4K" alt=""><span>Kreativita</span></div>
+        <div class="val"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2Ni45NjgiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2Ni45NjggNjAiPgogIDxwYXRoIGlkPSJoZWFydCIgZD0iTTU4LjQ1NywzLjgxNUM1My4yMDguNDA4LDQ3LjQ2OC4wODQsNDIuMywyLjg4OEExOS45MjIsMTkuOTIyLDAsMCwwLDMzLjQ4MywxMy4yLDE5LjksMTkuOSwwLDAsMCwyNC42NzEsMi44ODhDMTkuNS4wODEsMTMuNzYxLjQwOCw4LjUxMiwzLjgxNSwzLjE1NSw3LjI4OS0uMSwxMy4wMzcsMCwxOC44MTNjLjI0LDEyLjcyNCwxMy40MSwyOS4zMSwyNS41NDksMzkuMzM2YTEyLjQ2OSwxMi40NjksMCwwLDAsMTUuODY2LDBDNTMuNTU0LDQ4LjEyMyw2Ni43MjUsMzEuNTM0LDY2Ljk2NSwxOC44MTNjLjEwOS01Ljc3Ni0zLjE1LTExLjUyNC04LjUxMS0xNVpNMzkuNjQxLDU2YTkuNjg1LDkuNjg1LDAsMCwxLTEyLjMxNCwwQzE1LjY2OSw0Ni4zNjUsMy4wMTgsMzAuNiwyLjc5NSwxOC43NjMsMi43LDEzLjk0MSw1LjQ3Niw5LjExMSwxMC4wMzMsNi4xNTZhMTMuNjEyLDEzLjYxMiwwLDAsMSw3LjQzMS0yLjM0OSwxMi4yNCwxMi4yNCwwLDAsMSw1Ljg3OSwxLjUzNSwxNy44NTMsMTcuODUzLDAsMCwxLDguNzQ4LDE1LjIsMS40LDEuNCwwLDAsMCwyLjc5LDAsMTcuODU1LDE3Ljg1NSwwLDAsMSw4Ljc0OC0xNS4yYzQuMjMtMi4yOTQsOC45NTQtMi4wMDksMTMuMzEuODE1LDQuNTU0LDIuOTU1LDcuMzI3LDcuNzg1LDcuMjM4LDEyLjYwN0M2My45NTQsMzAuNiw1MS4zLDQ2LjM2NSwzOS42NDQsNTZaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLjAwMSAtMC45OTcpIiBmaWxsPSIjYzA5NTY5Ii8+Cjwvc3ZnPgo=" alt=""><span>S láskou ke dřevu</span></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      document.querySelectorAll('.js-open').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (window.voiceflow && window.voiceflow.chat) window.voiceflow.chat.open();
+        });
+      });
+      var vals = document.querySelectorAll('.val');
+      function show(el, i) { setTimeout(function () { el.classList.add('on'); }, i * 90); }
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (en.isIntersecting) { show(en.target, Array.prototype.indexOf.call(vals, en.target) % 5); io.unobserve(en.target); }
+          });
+        }, { threshold: .3 });
+        vals.forEach(function (v) { io.observe(v); });
+      } else { vals.forEach(function (v) { v.classList.add('on'); }); }
+    })();
+  </script>
+
+  <!-- ============================================================
+       Chatbotique – integrační kód WOOD 4 EVER (popup + chatbot)
+       Vložit těsně před </body>
+       ============================================================ -->
+  <style>
+    .cbq-popup {
+      position: fixed;
+      right: 20px;
+      bottom: 96px;
+      z-index: 2147483000;
+      width: 372px;
+      max-width: calc(100vw - 32px);
+      padding: 46px 18px 18px;
+      background: #fff;
+      border: 1.5px solid #eadfd3;
+      border-radius: 20px;
+      box-shadow: 0 24px 60px rgba(60, 40, 20, .2), 0 2px 6px rgba(60, 40, 20, .06);
+      font-family: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      color: #211f20;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(26px) scale(.94);
+      transform-origin: bottom right;
+      pointer-events: none;
+      transition: opacity .45s ease, transform .6s cubic-bezier(.2, 1.3, .4, 1);
+    }
+    .cbq-popup.cbq-visible { opacity: 1; transform: none; pointer-events: auto; }
+    .cbq-popup [hidden] { display: none !important; }
+    .cbq-popup::before { /* wood-grain strip */
+      content: ''; position: absolute; left: 22px; right: 22px; top: -1.5px; height: 4px;
+      border-radius: 0 0 4px 4px;
+      background: repeating-linear-gradient(90deg, #c09569 0 18px, #d6b083 18px 26px, #a97f52 26px 30px);
+      background-size: 60px 100%;
+      animation: cbq-grain 6s linear infinite;
+    }
+
+    /* the assistant's head peeking over the card */
+    .cbq-avatar {
+      position: absolute; left: 20px; top: -34px;
+      width: 72px; height: 72px; border-radius: 50%;
+      background: #fff; padding: 3px;
+      box-shadow: 0 0 0 3px #c09569, 0 10px 22px rgba(120, 80, 40, .3);
+      transform: scale(.4); opacity: 0;
+    }
+    .cbq-visible .cbq-avatar { animation: cbq-pop .6s cubic-bezier(.3, 1.7, .5, 1) .15s forwards, cbq-nod 5s ease-in-out 1.6s infinite; }
+    .cbq-avatar-img {
+      width: 100%; height: 100%; border-radius: 50%;
+      background: #fff url('https://cm4-production-assets.s3.amazonaws.com/1792055548489-voiceflow_avatar_original_512.png') 50% 20% / 205% no-repeat;
+    }
+    .cbq-online {
+      position: absolute; right: 1px; bottom: 3px;
+      width: 16px; height: 16px; border-radius: 50%;
+      background: #3873b6; border: 3px solid #fff;
+    }
+    .cbq-online::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid #3873b6; animation: cbq-ping 2s ease-out infinite; }
+
+    .cbq-head { position: absolute; left: 104px; right: 44px; top: 12px; }
+    .cbq-title { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 700; line-height: 1.2; }
+    .cbq-title i4 { display: inline-grid; grid-template-columns: repeat(2, 4px); gap: 2px; }
+    .cbq-title i4 b { width: 4px; height: 4px; border-radius: 50%; background: #3873b6; display: block; }
+    .cbq-status { font-size: 12px; color: #9c7448; font-weight: 600; }
+
+    .cbq-bubble {
+      margin-top: 6px;
+      padding: 13px 16px;
+      background: #f8f2eb;
+      border-radius: 4px 18px 18px 18px;
+      font-size: 15px; line-height: 1.5; color: #2e2a2b;
+    }
+    .cbq-typing { display: flex; gap: 6px; padding: 4px 0; }
+    .cbq-typing span { width: 8px; height: 8px; border-radius: 50%; animation: cbq-bounce 1.2s infinite ease-in-out; }
+    .cbq-typing span:nth-child(1) { background: #c09569; }
+    .cbq-typing span:nth-child(2) { background: #3873b6; animation-delay: .15s; }
+    .cbq-typing span:nth-child(3) { background: #d6b083; animation-delay: .3s; }
+    .cbq-text { animation: cbq-in .45s ease both; }
+    .cbq-text strong { color: #9c7448; }
+
+    .cbq-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .cbq-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 999px;
+      border: 1.5px solid #e2cdb4; background: #fff; color: #7a5532;
+      font: 600 13.5px/1 'Figtree', system-ui, sans-serif;
+      cursor: pointer;
+      opacity: 0; transform: translateY(8px);
+      transition: background .2s, color .2s, border-color .2s;
+    }
+    .cbq-chips.cbq-on .cbq-chip { animation: cbq-in .4s ease forwards; }
+    .cbq-chips.cbq-on .cbq-chip:nth-child(2) { animation-delay: .12s; }
+    .cbq-chips.cbq-on .cbq-chip:nth-child(3) { animation-delay: .24s; }
+    .cbq-chip:hover { background: #3873b6; border-color: #3873b6; color: #fff; }
+    .cbq-chip svg { width: 14px; height: 14px; }
+
+    .cbq-ask { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 5px 5px 5px 14px; border: 1.5px solid #eadfd3; border-radius: 999px; background: #fff; cursor: text; animation: cbq-in .4s ease .3s both; transition: border-color .2s, box-shadow .2s; }
+    .cbq-ask:focus-within { border-color: #3873b6; box-shadow: 0 0 0 3px rgba(56, 115, 182, .15); }
+    .cbq-ask input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: 400 15px/1.3 'Figtree', system-ui, sans-serif; color: #211f20; }
+    .cbq-ask input::placeholder { color: #9a9294; }
+    .cbq-ask button { flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #3873b6; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background .2s, transform .2s; }
+    .cbq-ask button:hover { background: #1f5ba0; transform: translateY(-1px); }
+    .cbq-ask button svg { width: 18px; height: 18px; }
+    .cbq-close {
+      position: absolute; top: 10px; right: 10px;
+      width: 30px; height: 30px;
+      display: flex; align-items: center; justify-content: center;
+      border: 0; background: none; cursor: pointer;
+      color: #8a8485; font-size: 22px; line-height: 1;
+      border-radius: 50%;
+    }
+    .cbq-close:hover { background: #f8f2eb; color: #211f20; }
+
+    @keyframes cbq-pop    { to { transform: none; opacity: 1; } }
+    @keyframes cbq-nod    { 0%, 88%, 100% { transform: rotate(0); } 92% { transform: rotate(-7deg); } 96% { transform: rotate(5deg); } }
+    @keyframes cbq-ping   { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(2.1); opacity: 0; } }
+    @keyframes cbq-grain  { from { background-position: 0 0; } to { background-position: 60px 0; } }
+    @keyframes cbq-bounce { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-5px); } }
+    @keyframes cbq-in     { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    @media (max-width: 480px) {
+      .cbq-popup { left: 16px; right: 16px; width: auto; max-width: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cbq-popup { transition: none; }
+      .cbq-popup *, .cbq-popup::before { animation: none !important; }
+      .cbq-avatar { transform: none; opacity: 1; }
+      .cbq-chip { opacity: 1; transform: none; }
+      .cbq-ask { animation: none; }
+    }
+  </style>
+
+  <div class="cbq-popup" id="cbq-popup" role="dialog" aria-label="Poradce WOOD 4 EVER" aria-live="polite">
+    <div class="cbq-avatar"><div class="cbq-avatar-img"></div><span class="cbq-online"></span></div>
+    <div class="cbq-head">
+      <div class="cbq-title"><i4 aria-hidden="true"><b></b><b></b><b></b><b></b></i4>Poradce WOOD 4 EVER</div>
+      <div class="cbq-status">online · odpoví hned</div>
+    </div>
+    <div class="cbq-bubble">
+      <div class="cbq-typing" id="cbq-typing"><span></span><span></span><span></span></div>
+      <div class="cbq-text" id="cbq-text" hidden>Dobrý den, plánujete nábytek z masivu na míru? Můžu poradit s <strong>nábytkem, interiérem i pergolou</strong> a rovnou sepsat poptávku pro truhláře.</div>
+    </div>
+    <div class="cbq-chips" id="cbq-chips" hidden>
+      <button type="button" class="cbq-chip" data-ask="Chci nábytek z masivu na míru">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16v4H4zM6 14v6M18 14v6M7 10V6h10v4"/></svg>
+        Nábytek na míru
+      </button>
+      <button type="button" class="cbq-chip" data-ask="Zajímá mě pergola nebo přístřešek">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-5 9 5M5 9v11M19 9v11M3 20h18"/></svg>
+        Pergola
+      </button>
+      <button type="button" class="cbq-chip" data-ask="Chci poslat poptávku">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h5"/></svg>
+        Poslat poptávku
+      </button>
+    </div>
+    <form class="cbq-ask" id="cbq-ask" hidden>
+      <input id="cbq-input" type="text" maxlength="300" autocomplete="off" placeholder="Nebo napište vlastní dotaz…" aria-label="Váš dotaz">
+      <button type="submit" aria-label="Odeslat dotaz">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+      </button>
+    </form>
+    <button type="button" class="cbq-close" id="cbq-close" aria-label="Zavřít">&times;</button>
+  </div>
+
+  <script type="text/javascript">
+    (function () {
+      var SHOW_AFTER_MS = 3600;   // kdy se popup objeví
+      var TYPING_MS     = 1500;   // jak dlouho „píše“
+      var KEY = 'cbq_popup_closed';
+
+      var popup  = document.getElementById('cbq-popup');
+      var typing = document.getElementById('cbq-typing');
+      var text   = document.getElementById('cbq-text');
+      var chips  = document.getElementById('cbq-chips');
+      var ask    = document.getElementById('cbq-ask');
+      var input  = document.getElementById('cbq-input');
+      var close  = document.getElementById('cbq-close');
+
+      function wasClosed() { try { return sessionStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+      function remember()  { try { sessionStorage.setItem(KEY, '1'); } catch (e) {} }
+      function hide()      { popup.classList.remove('cbq-visible'); }
+      function openChat(question) {
+        hide();
+        remember();
+        // Počkat, až je widget opravdu načtený – jinak se chat otevře bez úvodní zprávy.
+        var ready = window.vfReady && typeof window.vfReady.then === 'function' ? window.vfReady : Promise.resolve();
+        ready.then(function () {
+          var chat = window.voiceflow && window.voiceflow.chat;
+          if (!chat) return;
+          chat.open();
+          if (question && typeof chat.interact === 'function') {
+            setTimeout(function () { chat.interact({ type: 'text', payload: question }); }, 900);
+          }
+        });
+      }
+
+      if (wasClosed()) return;
+
+      setTimeout(function () {
+        popup.classList.add('cbq-visible');
+        setTimeout(function () {
+          typing.hidden = true;
+          text.hidden = false;
+          chips.hidden = false;
+          ask.hidden = false;
+          setTimeout(function () { chips.classList.add('cbq-on'); }, 250);
+        }, TYPING_MS);
+      }, SHOW_AFTER_MS);
+
+      close.addEventListener('click', function (e) {
+        e.stopPropagation();
+        hide();
+        remember();
+      });
+
+      chips.addEventListener('click', function (e) {
+        var chip = e.target.closest('.cbq-chip');
+        if (!chip) return;
+        e.stopPropagation();
+        openChat(chip.getAttribute('data-ask'));
+      });
+
+      // Vlastní dotaz jde odeslat i bez kliknutí na tlačítko
+      ask.addEventListener('click', function (e) { e.stopPropagation(); });
+      ask.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var q = input.value.trim();
+        if (!q) { input.focus(); return; }
+        openChat(q);
+      });
+
+      popup.addEventListener('click', function () { openChat(); });
+
+      // Schovat popup, když návštěvník otevře chat přímo přes bublinu
+      window.addEventListener('message', function (e) {
+        var d = e.data;
+        if (typeof d === 'string') { try { d = JSON.parse(d); } catch (err) { return; } }
+        if (d && d.type === 'voiceflow:open') hide();
+      });
+    })();
+  </script>
+
+  <script type="text/javascript">
+    // Připravenost widgetu vystavíme jako window.vfReady – popup na něj čeká.
+    window.vfReady = new Promise(function (resolve) {
+      var hotovo = false;
+      function ready() { if (!hotovo) { hotovo = true; resolve(); } }
+      setTimeout(ready, 10000); // pojistka, ať se nečeká donekonečna
+
+      (function(d, t) {
+          var v = d.createElement(t), s = d.getElementsByTagName(t)[0];
+          v.onload = function() {
+            var p = window.voiceflow.chat.load({
+              verify: { projectID: '6b10538ddc89ff5ea10732f7' },
+              url: 'https://general-runtime.voiceflow.com',
+              voice: {
+                url: 'https://runtime-api.voiceflow.com'
+              },
+              environmentID: 'main',
+              versionVariant: 'published'
+            });
+            if (p && typeof p.then === 'function') { p.then(ready, ready); } else { ready(); }
+          }
+          v.src = 'https://cdn.voiceflow.com/widget-next/bundle.mjs'; v.type = 'text/javascript'; s.parentNode.insertBefore(v, s);
+      })(document, 'script');
+    });
+  </script>
+
+  <script type="text/javascript">
+  // Ikonky na tlačítkách chatu (stejně jako u Sofabedu). Tlačítka píše model,
+  // takže ikonku vybíráme podle textu. Ikonky dostane jen skupina, kde má ikonku
+  // každé tlačítko (úvodní rozcestník vždy). Do DOM widgetu nic nevkládáme,
+  // jen tlačítku nastavíme data-w4e-ikona a ikonku vykreslí CSS maska.
+  (function () {
+    var CARA = 'fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
+    var IKONY = {
+      nabytek: '<path d="M3 10h18"/><path d="M5 10v9M19 10v9"/><path d="M7 10V6h10v4"/><path d="M11 8h2"/>',
+      interier: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
+      podlaha: '<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9.5h18M3 15h18M10 4v5.5M15 9.5V15M8 15v5"/>',
+      pergola: '<path d="M2 9h20"/><path d="M4 9v12M20 9v12"/><path d="M5 5h14M8 5v4M12 5v4M16 5v4"/>',
+      poptavka: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+      dotaz: '<path d="M20 4H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3v3.5l4.5-3.5H20a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/>',
+      foto: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 15-5-5L5 19"/>',
+      telefon: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+      tesar: '<path d="M14 6l4 4"/><path d="M3 21l9-9"/><path d="M12.5 4.5l7 7-3 3-7-7z"/>',
+      drevo: '<path d="M12 22v-6"/><path d="M12 2l6 8H6z"/><path d="M12 7l7 9H5z"/>',
+      misto: '<path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+      cena: '<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V5a2 2 0 0 1 2-2h8l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="8" cy="8" r="1.5"/>',
+      postup: '<circle cx="5" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="18" r="2"/><path d="M6.5 7.5l4 3M13.5 13.5l4 3"/>'
+    };
+    // Pořadí rozhoduje: první shoda vyhrává (text je bez diakritiky a malými).
+    var PRAVIDLA = [
+      [/poptav|nabidk/, 'poptavka'],
+      [/realizac|ukazk|inspirac|fotk|galeri/, 'foto'],
+      [/kontakt|zavol|telefon|e-?mail|spojit/, 'telefon'],
+      [/pergol|pristres/, 'pergola'],
+      [/tesar/, 'tesar'],
+      [/podlah/, 'podlaha'],
+      [/interier/, 'interier'],
+      [/adres|provozovn|navstev|kde (vas|je|sidli)/, 'misto'],
+      [/postup|spoluprac|jak to probiha|prubeh/, 'postup'],
+      [/kolik|cen[aeyu]?\b|cenik|rozpoc/, 'cena'],
+      [/drevin|dub|smrk|tresen|orech|borovic|drevo/, 'drevo'],
+      [/nabyt|masiv|stul|stol|skrin|postel|komod|lavic/, 'nabytek'],
+      [/dotaz|neco jineho|otazk/, 'dotaz']
+    ];
+    // Tlačítka s emoji (✅ / ✏️ u shrnutí poptávky) už svou ikonku mají.
+    var EMOJI = /[\u2600-\u27BF]|[\uD83C-\uDBFF][\uDC00-\uDFFF]/;
+
+    function ikonaPro(text) {
+      if (EMOJI.test(text)) return null;
+      var t = text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+      for (var i = 0; i < PRAVIDLA.length; i++) {
+        if (PRAVIDLA[i][0].test(t)) return PRAVIDLA[i][1];
+      }
+      return null;
+    }
+
+    function css() {
+      var s = '.vfrc-system-response--action > .vfrc-button[data-w4e-ikona]::before{' +
+        'content:"";flex:none;width:16px;height:16px;margin-right:8px;background-color:currentColor;' +
+        '-webkit-mask:var(--w4e-ikona) center/contain no-repeat;mask:var(--w4e-ikona) center/contain no-repeat;}';
+      for (var jmeno in IKONY) {
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ' + CARA + '>' + IKONY[jmeno] + '</svg>';
+        s += '.vfrc-button[data-w4e-ikona="' + jmeno + '"]{--w4e-ikona:url("data:image/svg+xml,' + encodeURIComponent(svg) + '");}';
+      }
+      return s;
+    }
+
+    function projdi(root) {
+      if (!root.getElementById('w4e-ikony')) {
+        var styl = document.createElement('style');
+        styl.id = 'w4e-ikony';
+        styl.textContent = css();
+        root.appendChild(styl);
+      }
+      [].forEach.call(root.querySelectorAll('.vfrc-system-response--actions'), function (skupina) {
+        var tlacitka = skupina.querySelectorAll('.vfrc-system-response--action > .vfrc-button');
+        var ikony = [].map.call(tlacitka, function (b) { return ikonaPro(b.textContent); });
+        var vsechny = ikony.length > 0 && ikony.every(Boolean);
+        [].forEach.call(tlacitka, function (b, i) {
+          if (vsechny) {
+            if (b.getAttribute('data-w4e-ikona') !== ikony[i]) b.setAttribute('data-w4e-ikona', ikony[i]);
+          } else if (b.hasAttribute('data-w4e-ikona')) {
+            b.removeAttribute('data-w4e-ikona');
+          }
+        });
+      });
+    }
+
+    function start(pokus) {
+      var host = document.getElementById('voiceflow-chat');
+      var root = host && host.shadowRoot;
+      if (!root) {
+        if (pokus < 50) setTimeout(function () { start(pokus + 1); }, 200);
+        return;
+      }
+      var naplanovano = false;
+      function naplanuj() {
+        if (naplanovano) return;
+        naplanovano = true;
+        // setTimeout, ne requestAnimationFrame – ten v kartě na pozadí stojí.
+        setTimeout(function () { naplanovano = false; projdi(root); }, 30);
+      }
+      new MutationObserver(naplanuj).observe(root, { childList: true, subtree: true, characterData: true });
+      projdi(root);
+    }
+
+    if (!window.MutationObserver || !String.prototype.normalize) return;
+    window.vfReady.then(function () { start(0); });
+  })();
+  </script>
+  <!-- ============ /Chatbotique – integrační kód WOOD 4 EVER ============ -->
+</body>
+</html>
